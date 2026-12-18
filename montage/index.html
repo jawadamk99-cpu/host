@@ -298,7 +298,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 const SYNC_URL = '';
 const USERS = {
   editor:{name:'جواد',   role:'المونتير',      pin:'0000', color:'#4fd1c5'},
-  client:{name:'حمادة',  role:'العميل',        pin:'1111', color:'#ff8a5c'},
+  client:{name:'حمادة',  role:'',        pin:'1111', color:'#ff8a5c'},
   thumb: {name:'المصمم', role:'مصمم الثمنيل', pin:'2222', color:'#b197fc'}
 };
 const CATS = {'قيمنق':'#b197fc','فلوق':'#5cc8e0','جماعي':'#f5a35c','أخرى':'#8b93a1'};
@@ -411,7 +411,7 @@ let picked = null, loginBusy = false;
 function renderLogin(){
   $('#user-list').className = 'user-list' + (picked ? ' picked' : '');
   $('#user-list').innerHTML = Object.entries(USERS).map(([k,u]) =>
-    `<button class="user-btn ${picked===k?'sel':''}" data-user="${k}" style="--c:${u.color}">${avatar(k)}<span><b>${esc(u.name)}</b><small>${esc(u.role)}</small></span></button>`).join('');
+    `<button class="user-btn ${picked===k?'sel':''}" data-user="${k}" style="--c:${u.color}">${avatar(k)}<span><b>${esc(u.name)}</b>${u.role?`<small>${esc(u.role)}</small>`:''}</span></button>`).join('');
 }
 function pinState(cls, msg){
   const v = $('#pin').value.length;
@@ -643,7 +643,7 @@ $('#me-btn').onclick = () => {
   const m = $('#menu'); $('#notif').hidden = true;
   if(!m.hidden){ m.hidden=true; return; }
   const canAsk = 'Notification' in window && Notification.permission==='default';
-  m.innerHTML = `<div class="me">${avatar(me)}<div><b>${esc(USERS[me].name)}</b><small>${esc(USERS[me].role)}</small></div></div>`
+  m.innerHTML = `<div class="me">${avatar(me)}<div><b>${esc(USERS[me].name)}</b>${USERS[me].role?`<small>${esc(USERS[me].role)}</small>`:''}</div></div>`
     + (canAsk ? `<button id="ask-notif">${ic('bell',16)}فعّل تنبيهات المتصفح</button>` : '')
     + `<button id="logout">${ic('logout',16)}خروج</button>`;
   m.hidden = false;
