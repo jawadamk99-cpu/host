@@ -301,7 +301,7 @@ const USERS = {
   client:{name:'حمادة',  role:'',        pin:'1111', color:'#ff8a5c'},
   thumb: {name:'المصمم', role:'مصمم الثمنيل', pin:'2222', color:'#b197fc'}
 };
-const CATS = {'قيمنق':'#b197fc','فلوق':'#5cc8e0','جماعي':'#f5a35c','أخرى':'#8b93a1'};
+const CATS = {'جماعي':'#f5a35c','قيمنق':'#b197fc','فلوق':'#5cc8e0','أخرى':'#8b93a1'};
 const STATUS = { new:'لم يتمنتج', editing:'قاعد يتمنتج', waiting:'بانتظار رد حمادة', done:'مكتمل' };
 const ST_ICON = { new:'circle', editing:'scissors', waiting:'hourglass', done:'checkc' };
 const ST_ORDER = {waiting:0, editing:1, new:2, done:3};
@@ -674,7 +674,7 @@ function openForm(v, asCopy){
   editingId = v && !asCopy ? v.id : null; sourceTouched = !!v;
   $('#vform-title').textContent = editingId ? 'تعديل البيانات' : 'مقطع جديد';
   $('#f-title').value = v ? v.title + (asCopy ? ' (نسخة)' : '') : '';
-  radio('cat', v?.category || 'قيمنق'); radio('source', v?.source || 'falcon');
+  radio('cat', v?.category || 'جماعي'); radio('source', v?.source || 'falcon');
   $('#f-drive').value = (!asCopy && v?.driveLinks || []).join('\n');
   radio('shorts', v?.shorts ? 'yes' : 'no'); radio('shcount', v?.shortsAuto ? 'auto' : (v?.shortsCount || 1));
   radio('ad', v?.ad ? 'yes' : 'no'); $('#f-adnote').value = v?.adNote || '';
