@@ -137,7 +137,7 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .detail.anim{animation:drop .22s ease-out}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
 .props{display:flex;flex-direction:column}
-.pr{display:grid;grid-template-columns:22px 82px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0}
+.pr{display:grid;grid-template-columns:22px 92px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0}
 .pr>svg{color:var(--faint);margin-top:4px}
 .pr>span{color:var(--muted);font-size:13px;padding-top:1px}
 .pr>div{overflow-wrap:anywhere;white-space:pre-wrap;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
@@ -251,7 +251,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <h2 id="vform-title">مقطع جديد</h2>
     <div class="field"><label for="f-title">عنوان المقطع</label><input id="f-title" type="text" required maxlength="140"></div>
     <div class="field"><span class="lbl">النوع</span><div class="seg" id="f-cat"></div></div>
-    <div class="field"><span class="lbl">مصدر المواد</span>
+    <div class="field"><span class="lbl">مصدر المقطع</span>
       <div class="seg">
         <input type="radio" name="source" id="f-src-falcon" value="falcon"><label for="f-src-falcon">من سيرفر فالكون</label>
         <input type="radio" name="source" id="f-src-drive" value="drive"><label for="f-src-drive">رابط درايف</label>
@@ -301,7 +301,7 @@ const USERS = {
   client:{name:'حمادة',  role:'العميل',        pin:'1111', color:'#ff8a5c'},
   thumb: {name:'المصمم', role:'مصمم الثمنيل', pin:'2222', color:'#b197fc'}
 };
-const CATS = {'قيمنق':'#b197fc','فلوق':'#5cc8e0','خارجي':'#f5a35c','أخرى':'#8b93a1'};
+const CATS = {'قيمنق':'#b197fc','فلوق':'#5cc8e0','جماعي':'#f5a35c','أخرى':'#8b93a1'};
 const STATUS = { new:'لم يتمنتج', editing:'قاعد يتمنتج', waiting:'بانتظار رد حمادة', done:'مكتمل' };
 const ST_ICON = { new:'circle', editing:'scissors', waiting:'hourglass', done:'checkc' };
 const ST_ORDER = {waiting:0, editing:1, new:2, done:3};
@@ -477,7 +477,7 @@ const stHtml = k => `<span class="c-st st-${k}">${ic(ST_ICON[k],15)}<span class=
 const vers = v => Object.values(v.versions).sort((a,b)=>a.n-b.n);
 function steps(v){
   return [['مونتاج', vers(v).length>0 || v.status==='done'], ['تلوين', !!v.colored],
-    ...(v.shorts ? [['شورت', (v.shortsDone||0)>=v.shortsCount]] : []),
+    ...(v.shorts ? [['شورت', v.shortsCount>0 && (v.shortsDone||0)>=v.shortsCount]] : []),
     ['ثمنيل', !!v.thumbReady], ['اعتماد', v.status==='done']];
 }
 const progress = v => { const s = steps(v); return s.filter(x=>x[1]).length / s.length; };
@@ -520,7 +520,7 @@ function rowHtml(v){
 /* ===== التفاصيل ===== */
 const pr = (icon, label, html) => `<div class="pr">${ic(icon,16)}<span>${label}</span><div>${html}</div></div>`;
 const no = t => `<span class="no">${t}</span>`;
-const btn = (a,id,label,icon,cls='') => `<button class="mini ${cls}" data-act="${a}" data-id="${id}">${icon?ic(icon,13):''}${label}</button>`;
+const btn = (a,id,label,icon,cls='',n='') => `<button class="mini ${cls}" data-act="${a}" data-id="${id}" ${n!==''?`data-n="${n}"`:''}>${icon?ic(icon,13):''}${label}</button>`;
 const link = u => `<span><a class="ltr" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,46))}</a> <button class="mini" data-copy="${esc(u)}" aria-label="نسخ الرابط">${ic('copy',13)}</button></span>`;
 const toggle = (on, yes, nope, act, id, can) => can
   ? `<button class="check ${on?'on':''}" data-act="${act}" data-id="${id}" aria-pressed="${on}">${ic(on?'checkc':'circle',16)}${on?yes:nope}</button>`
@@ -533,15 +533,17 @@ function detailHtml(v){
     <span>${toggle(v.thumbReady,'جاهز','ناقص','ready',id,canThumb)}</span>
     <span>${v.thumbLink ? link(v.thumbLink) : no('الرابط ما انرفع')} ${canThumb ? btn('thumb',id, v.thumbLink?'تغيير':'رفع رابط','image') : ''}</span>
     <span>${v.thumbIdea ? 'الفكرة: '+esc(v.thumbIdea) : no('ما فيه فكرة')} ${isThumb() ? '' : btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة','pencil')}</span></div>`;
-  if(isThumb()) return `<div class="detail one${anim}"><div class="props">${pr('folder','المواد',src)}${pr('image','الثمنيل',thumb)}</div></div>`;
+  if(isThumb()) return `<div class="detail one${anim}"><div class="props">${pr('folder','مصدر المقطع',src)}${pr('image','الثمنيل',thumb)}</div></div>`;
 
   const sel = (act, opts, cur) => `<select data-act="${act}" data-id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${String(cur)===String(k)?'selected':''}>${l}</option>`).join('')}</select>`;
   const st = ed ? sel('status', Object.entries(STATUS), v.status) : stHtml(v.status);
-  const shorts = v.shorts
-    ? `<span class="dots" aria-label="الشورتات الجاهزة">${Array.from({length:v.shortsCount},(_,i)=> ed
+  const dots = `<span class="dots" aria-label="الشورتات الجاهزة">${Array.from({length:v.shortsCount},(_,i)=> ed
         ? `<button class="${i<(v.shortsDone||0)?'on':''}" data-act="shset" data-n="${i+1}" data-id="${id}" aria-label="شورت ${i+1}">${ic('check',13)}</button>`
-        : `<i class="${i<(v.shortsDone||0)?'on':''}">${ic('check',13)}</i>`).join('')}</span><span class="no">جاهز ${v.shortsDone||0} من ${v.shortsCount}</span>`
-    : no('غير مطلوب');
+        : `<i class="${i<(v.shortsDone||0)?'on':''}">${ic('check',13)}</i>`).join('')}</span><span class="no">جاهز ${v.shortsDone||0} من ${v.shortsCount}</span>`;
+  const shorts = !v.shorts ? no('غير مطلوب')
+    : v.shortsCount ? dots + (ed && v.shortsAuto ? btn('shcount',id,'غيّر العدد','pencil','',0) : '')
+    : ed ? `<span>كم شورت يطلع منه؟</span>${[1,2,3,4,5].map(n=>btn('shcount',id,n,'','',n)).join('')}`
+    : no('مطلوب، والعدد يحدده جواد');
   const vs = vers(v), last = vs[vs.length-1];
   const verHtml = (vs.length ? vs.map(x => `<div class="ver"><b>نسخة ${x.n}</b>${link(x.link)}<time>${ago(x.at)}</time>${v.approvedN===x.n?`<span class="check on">${ic('checkc',15)}معتمدة</span>`:''}</div>`).join('') : `<div class="no">ما فيه نسخ للحين</div>`)
     + `<div class="ver">${ed ? btn('ver',id,'نسخة جديدة','plus') : ''}${me==='client' && last && v.approvedN!==last.n ? btn('approve',id,`اعتماد نسخة ${last.n}`,'check','go')+btn('reject',id,'عليها ملاحظات','msg') : ''}</div>`;
@@ -552,7 +554,7 @@ function detailHtml(v){
       ${pr(ST_ICON[v.status],'الحالة', st)}
       ${pr('flag','الأولوية', sel('prio', PRIO.map((l,i)=>[i,l]), v.prio||0))}
       ${pr('cal','التسليم', v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد'))}
-      ${pr('folder','المواد', src)}
+      ${pr('folder','مصدر المقطع', src)}
       ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed))}
       ${pr('phone','الشورت', shorts)}
       ${pr('mega','الإعلان', v.ad ? 'فيه إعلان'+(v.adNote?' · '+esc(v.adNote):'') : no('ما فيه'))}
@@ -654,7 +656,7 @@ document.addEventListener('click', e => { if(!e.target.closest('.pop,#bell,#me-b
 
 /* ===== نموذج المقطع ===== */
 $('#f-cat').innerHTML = Object.keys(CATS).map((c,i)=>`<input type="radio" name="cat" id="f-cat-${i}" value="${c}"><label for="f-cat-${i}">${c}</label>`).join('');
-$('#f-shcount').innerHTML = [1,2,3,4,5].map(n=>`<input type="radio" name="shcount" id="f-shc-${n}" value="${n}"><label for="f-shc-${n}">${n}</label>`).join('');
+$('#f-shcount').innerHTML = [[1,'1'],[2,'2'],['auto','شوف المناسب']].map(([n,l])=>`<input type="radio" name="shcount" id="f-shc-${n}" value="${n}"><label for="f-shc-${n}">${l}</label>`).join('');
 const vform = $('#vform');
 const radio = (name,val) => { if(val===undefined) return vform.querySelector(`[name=${name}]:checked`)?.value; const r=vform.querySelector(`[name=${name}][value="${val}"]`); if(r) r.checked=true; };
 function syncForm(){
@@ -665,7 +667,7 @@ function syncForm(){
 let editingId = null, sourceTouched = false;
 vform.addEventListener('change', e => {
   if(e.target.name==='source') sourceTouched = true;
-  if(e.target.name==='cat' && !sourceTouched && !editingId) radio('source', e.target.value==='خارجي' ? 'falcon' : 'drive');
+  if(e.target.name==='cat' && !sourceTouched && !editingId) radio('source', e.target.value==='جماعي' ? 'falcon' : 'drive');
   syncForm();
 });
 function openForm(v, asCopy){
@@ -674,7 +676,7 @@ function openForm(v, asCopy){
   $('#f-title').value = v ? v.title + (asCopy ? ' (نسخة)' : '') : '';
   radio('cat', v?.category || 'قيمنق'); radio('source', v?.source || 'drive');
   $('#f-drive').value = (!asCopy && v?.driveLinks || []).join('\n');
-  radio('shorts', v?.shorts ? 'yes' : 'no'); radio('shcount', v?.shortsCount || 1);
+  radio('shorts', v?.shorts ? 'yes' : 'no'); radio('shcount', v?.shortsAuto ? 'auto' : (v?.shortsCount || 1));
   radio('ad', v?.ad ? 'yes' : 'no'); $('#f-adnote').value = v?.adNote || '';
   $('#f-due').value = v?.due || ''; radio('prio', v?.prio || 0);
   $('#f-idea').value = (!asCopy && v?.thumbIdea) || ''; $('#f-notes').value = (!asCopy && v?.notes) || '';
@@ -687,7 +689,7 @@ vform.addEventListener('submit', async e => {
   const data = {
     title: $('#f-title').value.trim(), category: radio('cat'), source,
     driveLinks: source==='drive' ? $('#f-drive').value.split('\n').map(cleanUrl).filter(Boolean) : [],
-    shorts, shortsCount: shorts ? +radio('shcount') : 0,
+    shorts, shortsAuto: shorts && radio('shcount')==='auto', shortsCount: !shorts || radio('shcount')==='auto' ? 0 : +radio('shcount'),
     ad, adNote: ad ? $('#f-adnote').value.trim() : '',
     due: $('#f-due').value, prio: +radio('prio'),
     thumbIdea: $('#f-idea').value.trim(), notes: $('#f-notes').value.trim()
@@ -696,7 +698,8 @@ vform.addEventListener('submit', async e => {
   $('#dlg-video').close();
   if(editingId){
     const v = db.videos[editingId];
-    if(data.shorts && (v.shortsDone||0) > data.shortsCount) data.shortsDone = data.shortsCount;
+    if(data.shortsAuto && v.shortsAuto) data.shortsCount = v.shortsCount||0;
+    if((v.shortsDone||0) > data.shortsCount) data.shortsDone = data.shortsCount;
     await patchVideo(editingId, data);
     await addEvent('edit', `${USERS[me].name} عدّل بيانات «${data.title}»`, editingId);
   }else{
@@ -767,6 +770,11 @@ tbl.addEventListener('click', async e => {
     else if(act==='thumb'||act==='idea'||act==='ver') openLink(act,id);
     else if(act==='ready'){ await patchVideo(id,{thumbReady:!v.thumbReady}); await addEvent('thumb', v.thumbReady ? `ثمنيل «${v.title}» جاهز` : `ثمنيل «${v.title}» رجع ناقص`, id); }
     else if(act==='color'){ await patchVideo(id,{colored:!v.colored}); await addEvent('color', v.colored ? `«${v.title}» متلوّن` : `«${v.title}» رجع غير ملوّن`, id); }
+    else if(act==='shcount'){
+      const n = +b.dataset.n;
+      await patchVideo(id,{shortsCount:n, shortsDone:0});
+      if(n) await addEvent('shorts', `جواد حدد شورتات «${v.title}»: ${n}`, id);
+    }
     else if(act==='shset'){
       const k = +b.dataset.n, n = (v.shortsDone||0)===k ? k-1 : k;
       await patchVideo(id,{shortsDone:n}); await addEvent('shorts', `شورتات «${v.title}»: جاهز ${n} من ${v.shortsCount}`, id);
