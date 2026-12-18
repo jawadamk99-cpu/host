@@ -7,165 +7,144 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* التخطيط: عمود واحد هادئ بأسلوب قواعد بيانات نوشن، صفوف بخصائص، رمادي محايد ولون حالة فقط */
+/* رمادي غامق بثيم واحد. جدول بلا إطارات: أعمدة تُرتَّب بالضغط، والتفاصيل تُفتح داخل الصف. اللون للحالة فقط. */
 :root{
-  --bg:#f4f4f2; --surface:#ffffff; --sunken:rgba(55,53,47,.06); --line:rgba(55,53,47,.14);
-  --text:#37352f; --muted:rgba(55,53,47,.62); --strong:#37352f; --on-strong:#ffffff;
-  --done:#5f9b76; --done-bg:#dbeddb; --wait:#cb912f; --wait-bg:#f9e4bc;
-  --edit:#3f7fa8; --edit-bg:#d3e5ef; --new:#91918e; --new-bg:#e3e2e0;
-  --danger:#b3423a; --shadow:0 0 0 1px rgba(15,15,15,.05),0 8px 28px rgba(15,15,15,.14);
+  color-scheme:dark;
+  --bg:#1c1d1f; --raise:#25272a; --hover:#2a2c2f; --field:#2f3134;
+  --text:#e2e3e5; --muted:#8d9198; --faint:#5f636a;
+  --st-new:#9aa0a8; --st-editing:#74a9dc; --st-waiting:#e3ad45; --st-done:#66b884; --danger:#e07a70;
   --font:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
-  --r:6px;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    color-scheme:dark;
-    --bg:#191919; --surface:#202020; --sunken:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
-    --text:#e6e6e4; --muted:rgba(255,255,255,.52); --strong:#e6e6e4; --on-strong:#191919;
-    --done:#6fb58a; --done-bg:#2b593f; --wait:#d9a544; --wait-bg:#6b4d1f;
-    --edit:#7fb2d6; --edit-bg:#28456c; --new:#9b9b9b; --new-bg:#4a4a4a;
-    --danger:#e08078; --shadow:0 0 0 1px rgba(255,255,255,.08),0 8px 28px rgba(0,0,0,.5);
-  }
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14.5px;line-height:1.65}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--edit);outline-offset:2px}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--st-editing);outline-offset:2px;border-radius:4px}
 [hidden]{display:none!important}
-a{color:var(--edit)}
+a{color:var(--st-editing);text-decoration:none} a:hover{text-decoration:underline}
+input,textarea,select{background:var(--field);border:0;border-radius:6px;padding:7px 11px}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+.t{color:var(--muted);padding:3px 6px;border-radius:5px;font-size:13.5px}
+.t:hover{color:var(--text);background:var(--hover)}
+.t.danger:hover{color:var(--danger)}
+.main-btn{background:var(--text);color:var(--bg);border-radius:6px;padding:7px 16px;font-weight:600}
+.main-btn:hover{opacity:.88}
 
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:6px 14px;font-weight:500;font-size:14px}
-.btn:hover{background:var(--sunken)}
-.btn.primary{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
-.btn.primary:hover{opacity:.88}
-.btn.ghost{border-color:transparent;background:none;color:var(--muted);padding:4px 8px}
-.btn.ghost:hover{background:var(--sunken);color:var(--text)}
-.btn.danger:hover{color:var(--danger)}
-.n-item[data-vid]{cursor:pointer}
-
-/* الدخول */
-#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.login-box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:20px}
-.login-box h1{font-size:22px;font-weight:700}
-.login-box p{color:var(--muted);font-size:14px}
-.user-list{display:flex;flex-direction:column;gap:8px}
-.user-btn{display:flex;align-items:center;gap:12px;text-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-.user-btn:hover,.user-btn.sel{border-color:var(--strong)}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--sunken);display:grid;place-items:center;font-weight:700;flex-shrink:0}
-.user-btn b{display:block;font-weight:600}
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 20px}
+.login-box{width:100%;max-width:320px;display:flex;flex-direction:column;gap:22px}
+.login-box h1{font-size:21px;font-weight:700}
+.user-list{display:flex;flex-direction:column}
+.user-btn{text-align:start;padding:11px 12px;border-radius:7px;display:flex;justify-content:space-between;align-items:baseline}
+.user-btn:hover,.user-btn.sel{background:var(--raise)}
+.user-btn b{font-weight:600;font-size:16px}
 .user-btn small{color:var(--muted)}
-#pin-area{display:flex;flex-direction:column;gap:8px}
-#pin{letter-spacing:.6em;text-align:center;font-size:22px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);width:100%;direction:ltr}
-#pin-err{color:var(--danger);font-size:13px;min-height:1.6em}
+#pin{letter-spacing:.7em;text-align:center;font-size:22px;padding:10px;width:100%;direction:ltr}
+#pin-err{color:var(--danger);font-size:13px;min-height:1.65em;margin-top:6px}
 
-/* الهيكل */
-#app{max-width:880px;margin:0 auto;padding:0 16px 80px}
-.topbar{display:flex;align-items:center;gap:8px;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+#app{max-width:1080px;margin:0 auto;padding:0 20px 90px}
+.topbar{display:flex;align-items:center;gap:6px;padding:16px 0 10px;position:relative}
 .topbar h1{font-size:17px;font-weight:700;flex:1}
+.net{font-size:12px;color:var(--faint);margin-inline-end:6px}
+.net.off{color:var(--danger)}
 .who{font-size:13px;color:var(--muted)}
-.net{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.net i{width:7px;height:7px;border-radius:50%;background:var(--new)}
-.net.on i{background:var(--done)} .net.off i{background:var(--danger)}
-.bell{position:relative}
-.bell .count{position:absolute;top:-4px;inset-inline-start:-4px;background:var(--danger);color:#fff;font-size:11px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
-#notif{position:absolute;inset-inline-end:0;top:54px;width:min(340px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:60vh;overflow:auto;z-index:6}
-#notif h2{font-size:13px;color:var(--muted);font-weight:500;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
-.n-item{padding:9px 14px;border-bottom:1px solid var(--line);font-size:14px}
-.n-item:last-child{border:0}
-.n-item.unread{background:var(--edit-bg)}
-.n-item time{display:block;color:var(--muted);font-size:12px}
-.n-empty{padding:22px 14px;color:var(--muted);text-align:center;font-size:14px}
+#bell b{color:var(--st-waiting);font-weight:600}
+#notif{position:absolute;inset-inline-end:0;top:50px;width:min(360px,calc(100vw - 40px));background:var(--raise);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,.5);max-height:64vh;overflow:auto;z-index:6;padding:6px}
+.n-item{padding:8px 10px;border-radius:6px;font-size:13.5px;color:var(--muted)}
+.n-item.unread{color:var(--text)}
+.n-item[data-vid]{cursor:pointer} .n-item[data-vid]:hover{background:var(--hover)}
+.n-item time{display:block;color:var(--faint);font-size:12px}
+.n-empty{padding:20px 10px;color:var(--faint);text-align:center}
 
-.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:16px 0 10px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 14px}
 .tabs{display:flex;gap:2px;flex-wrap:wrap;flex:1}
-.tab{border:0;background:none;padding:5px 10px;border-radius:6px;color:var(--muted);font-size:14px;font-weight:500}
-.tab:hover{background:var(--sunken)}
-.tab.active{background:var(--sunken);color:var(--text)}
-.tab span{font-size:12px;opacity:.75;margin-inline-start:4px;font-variant-numeric:tabular-nums}
-#search{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:6px 12px;width:170px;font-size:14px}
+.tab{color:var(--muted);padding:4px 9px;border-radius:6px;font-size:13.5px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);background:var(--raise);font-weight:600}
+.tab i{font-style:normal;color:var(--faint);margin-inline-start:5px;font-variant-numeric:tabular-nums;font-weight:400}
+.toolbar select,.toolbar #search{font-size:13.5px;padding:6px 10px}
+#search{width:160px}
 
-/* القائمة: مجموعات حسب الحالة وصفوف من سطر واحد */
-#list{display:flex;flex-direction:column;gap:18px}
-.group{display:flex;flex-direction:column}
-.g-head{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 2px 8px;text-align:start;font-size:13px;color:var(--muted)}
-.g-head .caret{display:inline-block;width:12px;font-size:10px}
-.g-head.closed .caret{transform:rotate(90deg)}
-.rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;min-height:42px;flex-wrap:wrap}
-.row:last-child{border-bottom:0}
-.row:hover,.row.open{background:var(--sunken)}
-.r-title{font-weight:500;flex:1 1 200px;overflow-wrap:anywhere}
-.r-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
-.r-meta b{font-weight:500;color:var(--text)}
-.chip{font-size:12.5px;padding:1px 8px;border-radius:4px;background:var(--new-bg);color:var(--text);white-space:nowrap}
-.chip.ad{background:var(--wait-bg)}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:1px 9px 1px 8px;border-radius:999px;color:var(--text);white-space:nowrap}
-.pill i{width:7px;height:7px;border-radius:50%}
-.s-new{background:var(--new-bg)} .s-new i{background:var(--new)}
-.s-editing{background:var(--edit-bg)} .s-editing i{background:var(--edit)}
-.s-waiting{background:var(--wait-bg)} .s-waiting i{background:var(--wait)}
-.s-done{background:var(--done-bg)} .s-done i{background:var(--done)}
-.empty{padding:48px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+#table{--cols:40px minmax(0,1fr) 84px 176px 76px 96px 96px;font-variant-numeric:tabular-nums}
+#table.thumbview{--cols:40px minmax(0,1fr) 84px 110px 96px}
+.thead,.row{display:grid;grid-template-columns:var(--cols);gap:12px;align-items:center;padding:0 10px}
+.thead{position:sticky;top:0;background:var(--bg);z-index:3;padding-block:6px}
+.thead button{text-align:start;color:var(--faint);font-size:12.5px;white-space:nowrap}
+.thead button:hover,.thead button.on{color:var(--text)}
+.row{min-height:38px;border-radius:6px;cursor:pointer}
+.row:hover{background:var(--raise)}
+.row.open{background:var(--raise);border-end-start-radius:0;border-end-end-radius:0}
+.row>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-num,.c-date{color:var(--faint);font-size:13px}
+.c-title{font-weight:500}
+.c-cat{color:var(--muted);font-size:13px}
+.c-st{font-size:13.5px}
+.st-new{color:var(--st-new)} .st-editing{color:var(--st-editing)} .st-waiting{color:var(--st-waiting)} .st-done{color:var(--st-done)}
+.late,.p2{color:var(--danger)} .p1{color:var(--st-waiting)} .c-prio{font-size:13px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:18px;overflow-x:auto;padding-bottom:8px}
+.col{min-height:120px;border-radius:8px;padding:2px}
+.col.over{background:var(--raise)}
+.col>h3{font-size:13px;font-weight:500;padding:4px 8px 8px}
+.col>h3 i{font-style:normal;color:var(--faint);margin-inline-start:6px}
+.card{background:var(--raise);border-radius:7px;padding:9px 12px;margin-bottom:6px;cursor:pointer}
+.card:hover,.card.open{background:var(--hover)}
+.card b{display:block;font-weight:500;overflow-wrap:anywhere}
+.card small{color:var(--muted);font-size:12.5px}
+.board-detail>h3{font-size:16px;font-weight:600;padding:14px 10px 4px}
+.board-detail .detail{padding-inline:10px;background:none}
+.empty{padding:56px 10px;text-align:center;color:var(--faint)}
 
-/* اللوحة الجانبية */
-#peek{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(460px,100vw);background:var(--surface);box-shadow:var(--shadow);z-index:8;display:flex;flex-direction:column}
-.peek-bar{display:flex;gap:4px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
-.peek-bar .sp{flex:1}
-#peek-body{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
-#peek-body h2{font-size:20px;font-weight:700;overflow-wrap:anywhere;margin-bottom:4px;text-wrap:balance}
-.prop{display:grid;grid-template-columns:108px 1fr;gap:8px;font-size:14px;align-items:baseline}
-.prop>span:first-child{color:var(--muted);font-size:13px}
-.prop .val{overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
-.prop .none{color:var(--muted)}
-.prop select{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:3px 8px;font-size:13.5px}
-.links{display:flex;flex-direction:column;gap:2px}
-.links a,.val>a{direction:ltr;unicode-bidi:plaintext}
-.sec{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-#chat-thread{display:flex;flex-direction:column;gap:8px}
-.msg{background:var(--sunken);border-radius:10px;padding:7px 12px;max-width:88%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
-.msg.me{align-self:flex-end;background:var(--edit-bg)}
-.msg small{display:block;color:var(--muted);font-size:11.5px}
-#chat-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
-#chat-form input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:8px 12px;min-width:0}
+.detail{background:var(--raise);border-radius:0 0 6px 6px;padding:6px 62px 18px;margin-bottom:6px;display:flex;flex-direction:column;gap:14px}
+.d-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 28px}
+.f{min-width:0}
+.f>span{display:block;color:var(--faint);font-size:12.5px}
+.f>div{overflow-wrap:anywhere;white-space:pre-wrap}
+.f .no{color:var(--muted)}
+.f.wide{grid-column:1/-1}
+.ltr{direction:ltr;unicode-bidi:plaintext}
+.d-sec>h4,.d-sec>summary{color:var(--faint);font-size:12.5px;font-weight:400;margin-bottom:4px;cursor:default}
+.d-sec>summary{cursor:pointer}
+.ver,.log{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13.5px}
+.log{color:var(--muted)} .log time,.ver time{color:var(--faint);font-size:12px}
+.msgs{display:flex;flex-direction:column;gap:6px;max-width:640px}
+.msg{font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg small{color:var(--faint);font-size:12px;margin-inline-end:8px}
+.msg.me small{color:var(--st-editing)}
+.chat{display:flex;gap:8px;max-width:640px;margin-top:8px}
+.chat input{flex:1;min-width:0}
+.d-actions{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:-6px}
 
-/* النوافذ */
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px);margin:auto;padding:0}
-dialog::backdrop{background:rgba(0,0,0,.4)}
-.dlg{display:flex;flex-direction:column;gap:16px;padding:20px}
+dialog{border:0;border-radius:12px;background:var(--raise);color:var(--text);width:min(540px,calc(100vw - 24px));max-height:calc(100% - 24px);margin:auto;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{display:flex;flex-direction:column;gap:15px;padding:22px}
 .dlg h2{font-size:17px;font-weight:700}
-.field{display:flex;flex-direction:column;gap:6px}
-.field>label,.field>.lbl{font-size:13px;color:var(--muted);font-weight:500}
-.field input[type=text],.field input[type=url],.field textarea{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:8px 12px;width:100%}
-.field textarea{resize:vertical;min-height:64px}
-.field .hint{font-size:12px;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label,.field>.lbl{font-size:12.5px;color:var(--muted)}
+.field input[type=text],.field input[type=date],.field textarea{width:100%}
+.field textarea{resize:vertical;min-height:60px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{border:1px solid var(--line);border-radius:6px;padding:5px 14px;font-size:14px;cursor:pointer;background:var(--surface)}
-.seg input:checked+label{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
-.seg input:focus-visible+label{outline:2px solid var(--edit);outline-offset:2px}
-.inline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.dlg-actions{display:flex;gap:8px;justify-content:flex-start}
-#toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--strong);color:var(--on-strong);padding:8px 16px;border-radius:var(--r);font-size:14px;z-index:20}
-@media (min-width:900px){body.peek #app{margin-inline:auto 460px}}
-@media (max-width:520px){
-  .prop{grid-template-columns:1fr;gap:0}
-  .r-title{flex-basis:100%}
-  #search{width:100%}
-  .who{display:none}
+.seg label{border-radius:6px;padding:5px 13px;cursor:pointer;color:var(--muted);background:var(--field)}
+.seg input:checked+label{background:var(--text);color:var(--bg);font-weight:600}
+.seg input:focus-visible+label{outline:2px solid var(--st-editing);outline-offset:2px}
+.inline{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.dlg-actions{display:flex;gap:10px;align-items:center}
+#toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:14px;z-index:20}
+@media (max-width:760px){
+  #table,#table.thumbview{--cols:minmax(0,1fr) auto}
+  .c-num,.c-cat,.c-prio,.c-date,.thead .h-num,.thead .h-cat,.thead .h-date{display:none}
+  .detail{padding:6px 12px 16px}
+  .who{display:none} #search{flex:1} .two{grid-template-columns:1fr}
+  #app{padding-inline:14px}
 }
-@media (prefers-reduced-motion:no-preference){.btn,.tab,.user-btn{transition:background .12s,border-color .12s}}
 </style>
 </head>
 <body>
 
 <section id="login">
   <div class="login-box">
-    <div>
-      <h1>لوحة المقاطع</h1>
-      <p>اختر حسابك ثم اكتب الرمز</p>
-    </div>
+    <h1>لوحة المقاطع</h1>
     <div class="user-list" id="user-list"></div>
     <div id="pin-area" hidden>
       <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="الرمز من أربعة أرقام" placeholder="••••">
@@ -177,97 +156,64 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 <div id="app" hidden>
   <header class="topbar">
     <h1>لوحة المقاطع</h1>
-    <span class="net" id="net"><i></i><span></span></span>
+    <span class="net" id="net"><i hidden></i><span></span></span>
     <span class="who" id="who"></span>
-    <button class="btn ghost bell" id="bell" aria-label="الإشعارات">🔔<span class="count" id="bell-count" hidden></span></button>
-    <button class="btn ghost" id="logout">خروج</button>
+    <button class="t" id="bell">الإشعارات</button>
+    <button class="t" id="logout">خروج</button>
     <div id="notif" hidden></div>
   </header>
-
   <div class="toolbar">
     <div class="tabs" id="tabs"></div>
-    <input id="search" type="text" placeholder="بحث بالعنوان" aria-label="بحث بالعنوان">
-    <button class="btn primary" id="new-video">+ إنشاء مقطع</button>
+    <select id="f-type" aria-label="النوع"></select>
+    <select id="f-more" aria-label="تصفية"></select>
+    <input id="search" type="text" placeholder="بحث" aria-label="بحث بالعنوان">
+    <button class="t" id="view-btn"></button>
+    <button class="main-btn" id="new-video">مقطع جديد</button>
   </div>
-
-  <main id="list"></main>
-  <aside id="peek" hidden aria-label="تفاصيل المقطع">
-    <div class="peek-bar" id="peek-bar"></div>
-    <div id="peek-body"></div>
-    <form id="chat-form">
-      <input id="chat-input" type="text" placeholder="اكتب رسالة" aria-label="رسالة" maxlength="1000" autocomplete="off">
-      <button class="btn primary" type="submit">إرسال</button>
-    </form>
-  </aside>
+  <main id="table"></main>
 </div>
 
 <dialog id="dlg-video">
   <form class="dlg" id="vform" method="dialog">
-    <h2 id="vform-title">إنشاء مقطع</h2>
-    <div class="field">
-      <label for="f-title">عنوان المقطع</label>
-      <input id="f-title" type="text" required maxlength="140">
-    </div>
-    <div class="field">
-      <span class="lbl">النوع</span>
-      <div class="seg" id="f-cat"></div>
-    </div>
-    <div class="field">
-      <span class="lbl">مصدر المواد</span>
+    <h2 id="vform-title">مقطع جديد</h2>
+    <div class="field"><label for="f-title">عنوان المقطع</label><input id="f-title" type="text" required maxlength="140"></div>
+    <div class="field"><span class="lbl">النوع</span><div class="seg" id="f-cat"></div></div>
+    <div class="field"><span class="lbl">مصدر المواد</span>
       <div class="seg">
         <input type="radio" name="source" id="f-src-falcon" value="falcon"><label for="f-src-falcon">من سيرفر فالكون</label>
         <input type="radio" name="source" id="f-src-drive" value="drive"><label for="f-src-drive">رابط درايف</label>
       </div>
     </div>
-    <div class="field" id="drive-field">
-      <label for="f-drive">روابط درايف</label>
-      <textarea id="f-drive" dir="ltr" placeholder="https://drive.google.com/..."></textarea>
-      <span class="hint">رابط في كل سطر</span>
-    </div>
-    <div class="field">
-      <span class="lbl">مطلوب شورت؟</span>
-      <div class="inline">
-        <div class="seg">
-          <input type="radio" name="shorts" id="f-sh-yes" value="yes"><label for="f-sh-yes">إي</label>
-          <input type="radio" name="shorts" id="f-sh-no" value="no"><label for="f-sh-no">لا</label>
+    <div class="field" id="drive-field"><label for="f-drive">روابط درايف (رابط في كل سطر)</label><textarea id="f-drive" dir="ltr"></textarea></div>
+    <div class="two">
+      <div class="field"><span class="lbl">مطلوب شورت؟</span>
+        <div class="inline">
+          <div class="seg"><input type="radio" name="shorts" id="f-sh-yes" value="yes"><label for="f-sh-yes">إي</label><input type="radio" name="shorts" id="f-sh-no" value="no"><label for="f-sh-no">لا</label></div>
+          <div class="seg" id="f-shcount" aria-label="عدد الشورتات"></div>
         </div>
-        <div class="seg" id="f-shcount" aria-label="عدد الشورتات"></div>
+      </div>
+      <div class="field"><span class="lbl">المقطع فيه إعلان؟</span>
+        <div class="seg"><input type="radio" name="ad" id="f-ad-yes" value="yes"><label for="f-ad-yes">إي</label><input type="radio" name="ad" id="f-ad-no" value="no"><label for="f-ad-no">لا</label></div>
       </div>
     </div>
-    <div class="field" id="ad-block">
-      <span class="lbl">المقطع فيه إعلان؟</span>
-      <div class="seg">
-        <input type="radio" name="ad" id="f-ad-yes" value="yes"><label for="f-ad-yes">إي</label>
-        <input type="radio" name="ad" id="f-ad-no" value="no"><label for="f-ad-no">لا</label>
+    <div class="field" id="adnote-field"><label for="f-adnote">تفاصيل الإعلان (اختياري)</label><input id="f-adnote" type="text" maxlength="300"></div>
+    <div class="two">
+      <div class="field"><label for="f-due">موعد التسليم (اختياري)</label><input id="f-due" type="date"></div>
+      <div class="field"><span class="lbl">الأولوية</span>
+        <div class="seg"><input type="radio" name="prio" id="f-p0" value="0"><label for="f-p0">عادي</label><input type="radio" name="prio" id="f-p1" value="1"><label for="f-p1">مهم</label><input type="radio" name="prio" id="f-p2" value="2"><label for="f-p2">مستعجل</label></div>
       </div>
-      <input id="f-adnote" type="text" placeholder="تفاصيل الإعلان (اختياري)" aria-label="تفاصيل الإعلان" maxlength="300">
     </div>
-    <div class="field">
-      <label for="f-idea">فكرة الثمنيل <span class="hint">(اختياري، يشوفها مصمم الثمنيل)</span></label>
-      <textarea id="f-idea" maxlength="1000"></textarea>
-    </div>
-    <div class="field">
-      <label for="f-notes">ملاحظات <span class="hint">(غير مطلوب)</span></label>
-      <textarea id="f-notes" maxlength="2000"></textarea>
-    </div>
-    <div class="dlg-actions">
-      <button class="btn primary" type="submit">حفظ</button>
-      <button class="btn" type="button" data-close>إلغاء</button>
-    </div>
+    <div class="field"><label for="f-idea">فكرة الثمنيل (اختياري)</label><textarea id="f-idea" maxlength="1000"></textarea></div>
+    <div class="field"><label for="f-notes">ملاحظات (غير مطلوب)</label><textarea id="f-notes" maxlength="2000"></textarea></div>
+    <div class="dlg-actions"><button class="main-btn" type="submit">حفظ</button><button class="t" type="button" data-close>إلغاء</button></div>
   </form>
 </dialog>
 
 <dialog id="dlg-link">
   <form class="dlg" id="lform" method="dialog">
     <h2 id="lform-title"></h2>
-    <div class="field">
-      <label for="l-val" id="l-label"></label>
-      <textarea id="l-val"></textarea>
-    </div>
-    <div class="dlg-actions">
-      <button class="btn primary" type="submit">حفظ</button>
-      <button class="btn" type="button" data-close>إلغاء</button>
-    </div>
+    <div class="field"><label for="l-val" id="l-label"></label><textarea id="l-val"></textarea></div>
+    <div class="dlg-actions"><button class="main-btn" type="submit">حفظ</button><button class="t" type="button" data-close>إلغاء</button></div>
   </form>
 </dialog>
 
@@ -283,12 +229,9 @@ const USERS = {
   thumb: {name:'الثمنيل', role:'مصمم الثمنيل', pin:'2222'}
 };
 const CATS = ['قيمنق','فلوق','خارجي','أخرى'];
-const STATUS = {
-  new:    'لم يتمنتج',
-  editing:'قاعد يتمنتج',
-  waiting:'⏳ بانتظار رد حمادة',
-  done:   '✅ مكتمل'
-};
+const STATUS = { new:'○ لم يتمنتج', editing:'● قاعد يتمنتج', waiting:'⏳ بانتظار رد حمادة', done:'✅ مكتمل' };
+const ST_ORDER = {waiting:0, editing:1, new:2, done:3};
+const PRIO = ['عادي','مهم','مستعجل'];
 const LS_KEY='montage-board-v1', LS_USER='montage-user';
 
 /* ===== أدوات ===== */
@@ -305,11 +248,11 @@ function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clea
 
 /* ===== التخزين ===== */
 let db = {videos:{}, events:{}};
-let writeSeq = 0, me = null, filter = 'all', loadedAt = Date.now(), notifiedAt = Date.now();
+let writeSeq = 0, me = null, filter = 'active', loadedAt = Date.now(), notifiedAt = Date.now();
 
 function normalize(raw){
   const d = {videos:(raw&&raw.videos)||{}, events:(raw&&raw.events)||{}};
-  for(const v of Object.values(d.videos)){ v.driveLinks = v.driveLinks||[]; v.messages = v.messages||{}; }
+  for(const v of Object.values(d.videos)){ v.driveLinks = v.driveLinks||[]; v.messages = v.messages||{}; v.versions = v.versions||{}; }
   return d;
 }
 function setNet(state){
@@ -354,7 +297,7 @@ async function patchVideo(id, patch){ Object.assign(db.videos[id], patch, {updat
 let picked = null;
 function renderLogin(){
   $('#user-list').innerHTML = Object.entries(USERS).map(([k,u]) =>
-    `<button class="user-btn ${picked===k?'sel':''}" data-user="${k}"><span class="avatar">${esc(u.name[0])}</span><span><b>${esc(u.name)}</b><small>${esc(u.role)}</small></span></button>`).join('');
+    `<button class="user-btn ${picked===k?'sel':''}" data-user="${k}"><b>${esc(u.name)}</b><small>${esc(u.role)}</small></button>`).join('');
 }
 $('#user-list').addEventListener('click', e => {
   const b = e.target.closest('[data-user]'); if(!b) return;
@@ -363,122 +306,148 @@ $('#user-list').addEventListener('click', e => {
 });
 $('#pin').addEventListener('input', e => {
   const v = toLatin(e.target.value).replace(/\D/g,'').slice(0,4); e.target.value = v;
-  if(v.length<4) { $('#pin-err').textContent=''; return; }
+  if(v.length<4){ $('#pin-err').textContent=''; return; }
   if(v===USERS[picked].pin){ localStorage.setItem(LS_USER,picked); enter(picked); }
   else { $('#pin-err').textContent='الرمز غير صحيح'; e.target.value=''; }
 });
-$('#logout').onclick = () => { localStorage.removeItem(LS_USER); me=null; peekId=null; $('#peek').hidden=true; document.body.classList.remove('peek'); picked=null; $('#app').hidden=true; $('#login').hidden=false; $('#pin-area').hidden=true; renderLogin(); };
-
+$('#logout').onclick = () => { localStorage.removeItem(LS_USER); me=null; picked=null; openId=null; $('#app').hidden=true; $('#login').hidden=false; $('#pin-area').hidden=true; renderLogin(); };
 async function enter(u){
-  me = u; filter='all'; peekId=null;
+  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'active'; sort = {key:'num', dir:-1};
   $('#login').hidden=true; $('#app').hidden=false;
   $('#who').textContent = USERS[u].name+' · '+USERS[u].role;
-  $('#new-video').hidden = (u==='thumb');
+  for(const id of ['#new-video','#f-more','#view-btn']) $(id).hidden = (u==='thumb');
+  view = u==='thumb' ? 'table' : (localStorage.getItem('montage-view')||'table');
+  $('#f-type').innerHTML = '<option value="">كل الأنواع</option>' + CATS.map(c=>`<option>${c}</option>`).join('');
+  $('#f-more').innerHTML = [['','بدون تصفية'],['urgent','لها أولوية'],['ad','فيها إعلان'],['shorts','مطلوب لها شورت'],['nocolor','غير ملوّنة'],['nothumb','ثمنيلها ناقص'],['late','متأخرة عن موعدها']].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
   await pull(); render();
 }
 
 /* ===== العرض ===== */
 const isThumb = () => me==='thumb';
-const GROUP_ORDER = ['waiting','editing','new','done'];
-const closedGroups = new Set();
-let peekId = null;
+let view = 'table', openId = null, sort = {key:'num', dir:-1};
+const dfmt = new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'short'});
+function ago(t){
+  const m = Math.floor((Date.now()-t)/6e4);
+  if(m<1) return 'الآن'; if(m<60) return `قبل ${m} د`;
+  const h = Math.floor(m/60); if(h<24) return `قبل ${h} س`;
+  const d = Math.floor(h/24); return d===1 ? 'أمس' : d<7 ? `قبل ${d} أيام` : dfmt.format(new Date(t));
+}
+const today = () => new Date().toLocaleDateString('en-CA');
+const isLate = v => v.due && v.status!=='done' && v.due < today();
+const dueText = v => v.due ? dfmt.format(new Date(v.due+'T12:00')) : '';
 const statusLabel = k => (k==='waiting' && me==='client') ? '⏳ بانتظار ردّك' : STATUS[k];
-const pill = k => `<span class="pill s-${k}"><i></i>${statusLabel(k)}</span>`;
-function waitedText(v){
-  if(v.status!=='waiting' || !v.waitingSince) return '';
-  const d = Math.floor((Date.now()-v.waitingSince)/864e5);
-  return d<1 ? 'منذ اليوم' : d===1 ? 'منذ يوم' : d===2 ? 'منذ يومين' : `منذ ${d} أيام`;
+const vers = v => Object.values(v.versions).sort((a,b)=>a.n-b.n);
+const COLS = () => isThumb()
+  ? [['num','#'],['title','المقطع'],['category','النوع'],['thumb','الثمنيل'],['updatedAt','آخر تحديث']]
+  : [['num','#'],['title','المقطع'],['category','النوع'],['status','الحالة'],['prio','الأولوية'],['due','التسليم'],['updatedAt','آخر تحديث']];
+const HCLASS = {num:'h-num',category:'h-cat',prio:'h-cat',due:'h-date',updatedAt:'h-date'};
+function sortVal(v,k){
+  if(k==='status') return ST_ORDER[v.status];
+  if(k==='thumb') return v.thumbReady ? 1 : 0;
+  if(k==='due') return v.due || '9999';
+  if(k==='prio') return v.prio||0;
+  return v[k] ?? '';
+}
+function sorted(vs){
+  const {key,dir} = sort;
+  return vs.slice().sort((a,b) => {
+    const x = sortVal(a,key), y = sortVal(b,key);
+    const c = typeof x==='string' ? x.localeCompare(y,'ar') : x-y;
+    return (c || a.num-b.num) * dir;
+  });
 }
 function rowHtml(v){
-  const open = v.id===peekId ? ' open' : '';
-  if(isThumb()) return `<div class="row${open}" data-open="${v.id}" tabindex="0" role="button">
-    <span class="r-title">${esc(v.title)}</span>
-    <span class="r-meta"><span class="chip">${esc(v.category)}</span>${v.thumbIdea?'<span>فيه فكرة</span>':''}</span>
-    <span class="pill ${v.thumbLink?'s-done':'s-new'}"><i></i>${v.thumbLink?'تم رفع الثمنيل':'بدون ثمنيل'}</span></div>`;
-  const n = Object.keys(v.messages).length, w = waitedText(v);
-  const meta = [`<span class="chip">${esc(v.category)}</span>`,
-    v.ad ? '<span class="chip ad">إعلان</span>' : '',
-    v.shorts ? `<span>شورت <b>×${v.shortsCount}</b></span>` : '',
-    v.thumbLink ? '<span>ثمنيل ✓</span>' : '',
-    n ? `<span>رسائل <b>${n}</b></span>` : '',
-    w ? `<span>${w}</span>` : ''].join('');
-  return `<div class="row${open}" data-open="${v.id}" tabindex="0" role="button">
-    <span class="r-title">${esc(v.title)}</span><span class="r-meta">${meta}</span>${pill(v.status)}</div>`;
+  const st = isThumb()
+    ? `<span class="c-st ${v.thumbReady?'st-done':'st-new'}">${v.thumbReady?'✅ جاهز':'○ ناقص'}</span>`
+    : `<span class="c-st st-${v.status}">${statusLabel(v.status)}</span>`;
+  const due = isThumb() ? '' : `<span class="c-prio p${v.prio||0}">${v.prio ? PRIO[v.prio] : ''}</span><span class="c-date ${isLate(v)?'late':''}">${dueText(v)}</span>`;
+  return `<div class="row ${v.id===openId?'open':''}" data-open="${v.id}" tabindex="0" role="button" aria-expanded="${v.id===openId}">
+    <span class="c-num">${v.num}</span>
+    <span class="c-title">${esc(v.title)}</span>
+    <span class="c-cat">${esc(v.category)}</span>${st}${due}
+    <span class="c-date">${ago(v.updatedAt)}</span></div>` + (v.id===openId ? detailHtml(v) : '');
+}
+const f = (label, html, wide) => `<div class="f ${wide?'wide':''}"><span>${label}</span><div>${html}</div></div>`;
+const no = t => `<span class="no">${t}</span>`;
+const btn = (a,id,label,x='') => `<button class="t" data-act="${a}" data-id="${id}" ${x}>${label}</button>`;
+const link = u => `<a class="ltr" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,''))}</a> <button class="t" data-copy="${esc(u)}">نسخ</button>`;
+function detailHtml(v){
+  const id = v.id, ed = me==='editor';
+  const src = v.source==='falcon' ? 'سيرفر فالكون' : (v.driveLinks.length ? v.driveLinks.map(link).join('\n') : no('رابط الدرايف ما انضاف'));
+  const thumbLine = (v.thumbLink ? link(v.thumbLink) : no('ما انرفع')) + ' ' + ((ed||isThumb()) ? btn('thumb',id, v.thumbLink?'تغيير الرابط':'رفع رابط') : '');
+  const ready = (v.thumbReady ? '<span class="st-done">✅ جاهز</span>' : no('○ ناقص')) + ' ' + ((ed||isThumb()) ? btn('ready',id, v.thumbReady?'رجّعه ناقص':'علّمه جاهز') : '');
+  const idea = (v.thumbIdea ? esc(v.thumbIdea) : no('ما فيه فكرة')) + (isThumb() ? '' : ' '+btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة'));
+  if(isThumb()) return `<div class="detail"><div class="d-grid">${f('المواد',src,1)}${f('فكرة الثمنيل',idea,1)}${f('رابط الثمنيل',thumbLine)}${f('حالة الثمنيل',ready)}</div></div>`;
+
+  const st = ed ? `<select data-act="status" data-id="${id}" aria-label="حالة المقطع">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${v.status===k?'selected':''}>${l}</option>`).join('')}</select>`
+                : `<span class="st-${v.status}">${statusLabel(v.status)}</span>`;
+  const shorts = v.shorts ? `مطلوب ${v.shortsCount} · جاهز ${v.shortsDone||0}` + (ed ? ' '+btn('sh-',id,'−')+btn('sh+',id,'+') : '') : 'غير مطلوب';
+  const color = (v.colored ? '<span class="st-done">✅ متلوّن</span>' : no('○ غير ملوّن')) + (ed ? ' '+btn('color',id, v.colored?'رجّعه غير ملوّن':'علّمه متلوّن') : '');
+  const vs = vers(v), last = vs[vs.length-1];
+  const verHtml = (vs.length ? vs.map(x => `<div class="ver"><b>نسخة ${x.n}</b>${link(x.link)}<time>${when(x.at)}</time>${v.approvedN===x.n?'<span class="st-done">✅ معتمدة</span>':''}</div>`).join('') : no('ما فيه نسخ'))
+    + `<div class="d-actions">${ed ? btn('ver',id,'+ نسخة جديدة') : ''}${me==='client' && last && v.approvedN!==last.n ? btn('approve',id,`اعتماد نسخة ${last.n}`)+btn('reject',id,'عليها ملاحظات') : ''}</div>`;
+  const ms = Object.values(v.messages).sort((a,b)=>a.at-b.at);
+  const log = Object.values(db.events).filter(e=>e.videoId===id).sort((a,b)=>b.at-a.at);
+  return `<div class="detail">
+    <div class="d-grid">
+      ${f('الحالة', st)}${f('الأولوية', `<select data-act="prio" data-id="${id}" aria-label="الأولوية">${PRIO.map((l,i)=>`<option value="${i}" ${(v.prio||0)===i?'selected':''}>${l}</option>`).join('')}</select>`)}${f('المواد', src)}${f('التسليم', v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد'))}
+      ${f('شورت', shorts)}${f('إعلان', v.ad ? 'فيه إعلان'+(v.adNote?' · '+esc(v.adNote):'') : 'لا')}${f('التلوين', color)}
+      ${f('فكرة الثمنيل', idea)}${f('رابط الثمنيل', thumbLine)}${f('حالة الثمنيل', ready)}
+      ${v.notes ? f('ملاحظات', esc(v.notes), 1) : ''}
+    </div>
+    <div class="d-sec"><h4>النسخ</h4>${verHtml}</div>
+    <div class="d-sec"><h4>الرسائل</h4>
+      <div class="msgs">${ms.length ? ms.map(m=>`<div class="msg ${m.by===me?'me':''}"><small>${esc(USERS[m.by]?.name||'')} · ${ago(m.at)}</small>${esc(m.text)}</div>`).join('') : no('ما فيه رسائل')}</div>
+      <form class="chat" data-id="${id}"><input type="text" id="chat-input" placeholder="اكتب رسالة" aria-label="رسالة" maxlength="1000" autocomplete="off"><button class="t" type="submit">إرسال</button></form>
+    </div>
+    <details class="d-sec"><summary>السجل (${log.length})</summary>${log.map(e=>`<div class="log"><span>${esc(e.text)}</span><time>${when(e.at)}</time></div>`).join('')}</details>
+    <div class="d-actions">${btn('edit',id,'تعديل البيانات')}${btn('dup',id,'تكرار')}<button class="t danger" data-act="del" data-id="${id}">حذف</button><span class="t">أضافه ${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}</span></div>
+  </div>`;
 }
 function render(){
   if(!me) return;
-  const all = Object.values(db.videos).sort((a,b)=>b.createdAt-a.createdAt);
-  const q = $('#search').value.trim().toLowerCase();
-  const vs = q ? all.filter(v=>v.title.toLowerCase().includes(q)) : all;
-  const emptyMsg = all.length ? 'لا توجد مقاطع مطابقة' : (isThumb() ? 'لا توجد مقاطع حتى الآن' : 'لا توجد مقاطع حتى الآن. اضغط «إنشاء مقطع» لإضافة أول مقطع.');
-  if(isThumb()){
-    const tabs = [['all','الكل',all.length],['nothumb','بدون ثمنيل',all.filter(v=>!v.thumbLink).length],['hasthumb','تم رفع الثمنيل',all.filter(v=>v.thumbLink).length]];
-    $('#tabs').innerHTML = tabs.map(([k,l,n]) => `<button class="tab ${filter===k?'active':''}" data-tab="${k}">${l}<span>${n}</span></button>`).join('');
-    const f = filter==='nothumb' ? vs.filter(v=>!v.thumbLink) : filter==='hasthumb' ? vs.filter(v=>v.thumbLink) : vs;
-    $('#list').innerHTML = f.length ? `<div class="rows">${f.map(rowHtml).join('')}</div>` : `<div class="empty">${emptyMsg}</div>`;
-  }else{
-    $('#tabs').innerHTML = `<span class="who">${all.length} مقطع · ${all.filter(v=>v.status!=='done').length} غير مكتمل</span>`;
-    $('#list').innerHTML = vs.length ? GROUP_ORDER.map(k => {
-      const g = vs.filter(v=>v.status===k); if(!g.length) return '';
-      const closed = closedGroups.has(k);
-      return `<section class="group"><button class="g-head ${closed?'closed':''}" data-group="${k}" aria-expanded="${!closed}"><span class="caret">▾</span>${pill(k)}<span>${g.length}</span></button>
-        ${closed ? '' : `<div class="rows">${g.map(rowHtml).join('')}</div>`}</section>`;
-    }).join('') : `<div class="empty">${emptyMsg}</div>`;
+  const keep = document.activeElement?.id==='chat-input', txt = $('#chat-input')?.value || '';
+  const all = Object.values(db.videos);
+  const cnt = fn => all.filter(fn).length;
+  const tabs = isThumb()
+    ? [['todo','الناقصة',cnt(v=>!v.thumbReady)],['ready','الجاهزة',cnt(v=>v.thumbReady)],['all','الكل',all.length]]
+    : [['active','الشغّالة',cnt(v=>v.status!=='done')],['waiting',me==='client'?'بانتظار ردّك':'بانتظار رد حمادة',cnt(v=>v.status==='waiting')],['editing','قاعد يتمنتج',cnt(v=>v.status==='editing')],['new','لم يتمنتج',cnt(v=>v.status==='new')],['done','مكتمل',cnt(v=>v.status==='done')],['all','الكل',all.length]];
+  $('#tabs').innerHTML = tabs.map(([k,l,n]) => `<button class="tab ${filter===k?'active':''}" data-tab="${k}">${l}<i>${n}</i></button>`).join('');
+  const q = $('#search').value.trim().toLowerCase(), ty = $('#f-type').value, mo = isThumb() ? '' : $('#f-more').value;
+  const pass = {
+    all:()=>true, active:v=>v.status!=='done', todo:v=>!v.thumbReady, ready:v=>v.thumbReady,
+    waiting:v=>v.status==='waiting', editing:v=>v.status==='editing', new:v=>v.status==='new', done:v=>v.status==='done'
+  }[filter];
+  const more = {'':()=>true, urgent:v=>v.prio>0, ad:v=>v.ad, shorts:v=>v.shorts, nocolor:v=>!v.colored, nothumb:v=>!v.thumbReady, late:isLate}[mo];
+  const vs = sorted(all.filter(v => pass(v) && more(v) && (!ty || v.category===ty) && (!q || v.title.toLowerCase().includes(q) || String(v.num)===q)));
+  $('#view-btn').textContent = view==='board' ? 'عرض جدول' : 'عرض لوحة';
+  if(view==='board' && !isThumb()){
+    const el = $('#table'); el.className='';
+    const o = openId && db.videos[openId];
+    el.innerHTML = `<div class="board">${['waiting','editing','new','done'].map(k => { const g = vs.filter(v=>v.status===k);
+      return `<section class="col" data-col="${k}"><h3 class="st-${k}">${statusLabel(k)}<i>${g.length}</i></h3>${g.map(v=>`<div class="card ${v.id===openId?'open':''}" data-open="${v.id}" tabindex="0" role="button" ${me==='editor'?'draggable="true"':''}><b>${esc(v.title)}</b><small>#${v.num} · ${esc(v.category)}${v.prio?` · <span class="p${v.prio}">${PRIO[v.prio]}</span>`:''}${v.due?` · <span class="${isLate(v)?'late':''}">${dueText(v)}</span>`:''}</small></div>`).join('')}</section>`; }).join('')}</div>`
+      + (o ? `<div class="board-detail"><h3>${esc(o.title)}</h3>${detailHtml(o)}</div>` : '');
+    if($('#chat-input')){ $('#chat-input').value = txt; if(keep) $('#chat-input').focus(); }
+    renderBell(); return;
   }
-  renderBell(); renderPeek();
+  const el = $('#table'); el.className = isThumb() ? 'thumbview' : '';
+  const head = `<div class="thead">${COLS().map(([k,l]) => `<button class="${HCLASS[k]||''} ${sort.key===k?'on':''}" data-sort="${k}">${l}${sort.key===k ? (sort.dir>0?' ↑':' ↓') : ''}</button>`).join('')}</div>`;
+  el.innerHTML = head + (vs.length ? vs.map(rowHtml).join('') : `<div class="empty">${all.length ? 'ما فيه مقاطع بهذي التصفية' : (isThumb() ? 'ما فيه مقاطع للحين' : 'ما فيه مقاطع للحين. اضغط «مقطع جديد».')}</div>`);
+  if($('#chat-input')){ $('#chat-input').value = txt; if(keep) $('#chat-input').focus(); }
+  renderBell();
 }
 $('#tabs').addEventListener('click', e => { const b=e.target.closest('[data-tab]'); if(b){ filter=b.dataset.tab; render(); } });
-$('#search').addEventListener('input', render);
-
-/* ===== اللوحة الجانبية ===== */
-function prop(label, html){ return `<div class="prop"><span>${label}</span><div class="val">${html}</div></div>`; }
-const none = t => `<span class="none">${t}</span>`;
-const act = (a,id,label) => ` <button class="btn ghost" data-act="${a}" data-id="${id}">${label}</button>`;
-function renderPeek(){
-  const v = peekId && db.videos[peekId], el = $('#peek');
-  document.body.classList.toggle('peek', !!v);
-  if(!v){ peekId=null; el.hidden=true; return; }
-  el.hidden=false; $('#chat-form').hidden = isThumb();
-  $('#peek-bar').innerHTML = `<button class="btn ghost" data-peek-close>✕ إغلاق</button><span class="sp"></span>` +
-    (isThumb() ? '' : act('edit',v.id,'تعديل') + `<button class="btn ghost danger" data-act="del" data-id="${v.id}">حذف</button>`);
-  const src = v.source==='falcon' ? 'من سيرفر فالكون' : (v.driveLinks.length ? `<div class="links">${v.driveLinks.map(linkHtml).join('')}</div>` : none('رابط درايف لم يُضف بعد'));
-  const idea = (v.thumbIdea ? esc(v.thumbIdea) : none('لا توجد')) + (isThumb() ? '' : act('idea',v.id, v.thumbIdea?'تعديل':'كتابة فكرة'));
-  const thumb = (v.thumbLink ? linkHtml(v.thumbLink) : none('لم يُرفع بعد')) + ((me==='editor'||isThumb()) ? act('thumb',v.id, v.thumbLink?'تغيير':'إضافة رابط') : '');
-  const added = prop('أضافه', `${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}`);
-  let h = `<h2>${esc(v.title)}</h2>`;
-  if(isThumb()){
-    h += prop('النوع', `<span class="chip">${esc(v.category)}</span>`) + prop('المواد', src) + prop('فكرة الثمنيل', idea) + prop('رابط الثمنيل', thumb) + added;
-  }else{
-    const st = me==='editor'
-      ? `<select data-act="status" data-id="${v.id}" aria-label="حالة المقطع">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${v.status===k?'selected':''}>${l}</option>`).join('')}</select>`
-      : pill(v.status);
-    const fin = (v.finalLink ? linkHtml(v.finalLink) : none('لم يُرفع بعد')) + (me==='editor' ? act('final',v.id, v.finalLink?'تغيير':'إضافة رابط') : '');
-    const ms = Object.values(v.messages).sort((a,b)=>a.at-b.at);
-    h += prop('الحالة', st + (waitedText(v) ? ` <span class="none">${waitedText(v)}</span>` : ''))
-      + prop('النوع', `<span class="chip">${esc(v.category)}</span>`)
-      + prop('المواد', src)
-      + prop('شورت', v.shorts ? `مطلوب × ${v.shortsCount}` : 'غير مطلوب')
-      + prop('إعلان', v.ad ? `<span class="chip ad">فيه إعلان</span>${v.adNote ? ' '+esc(v.adNote) : ''}` : 'لا')
-      + prop('ملاحظات', v.notes ? esc(v.notes) : none('لا توجد'))
-      + prop('فكرة الثمنيل', idea) + prop('رابط الثمنيل', thumb) + prop('المقطع النهائي', fin) + added
-      + `<div class="sec">الرسائل</div><div id="chat-thread">${ms.length ? ms.map(m=>`<div class="msg ${m.by===me?'me':''}"><small>${esc(USERS[m.by]?.name||'')} · ${when(m.at)}</small>${esc(m.text)}</div>`).join('') : none('لا توجد رسائل على هذا المقطع')}</div>`;
-  }
-  const body = $('#peek-body'), atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40, top = body.scrollTop;
-  body.innerHTML = h;
-  body.scrollTop = (body.dataset.vid===v.id && !atBottom) ? top : (body.dataset.vid===v.id ? body.scrollHeight : 0);
-  body.dataset.vid = v.id;
-}
-function openPeek(id){ if(!db.videos[id]) return; peekId=id; render(); }
-function closePeek(){ peekId=null; render(); }
+for(const id of ['#search','#f-type','#f-more']) $(id).addEventListener('input', render);
+$('#view-btn').onclick = () => { view = view==='board' ? 'table' : 'board'; localStorage.setItem('montage-view', view); render(); };
 
 /* ===== الإشعارات ===== */
-const visibleEvent = e => !isThumb() || e.type==='created' || e.type==='thumb' || e.type==='idea';
+const visibleEvent = e => !isThumb() || ['created','thumb','idea'].includes(e.type);
 const seenKey = () => 'montage-seen-'+me;
 function myEvents(){ return Object.values(db.events).filter(e => e.by!==me && visibleEvent(e)).sort((a,b)=>b.at-a.at); }
 function renderBell(){
   const seen = +localStorage.getItem(seenKey()) || 0;
   const evs = myEvents(), unread = evs.filter(e=>e.at>seen).length;
-  const c = $('#bell-count'); c.hidden = !unread; c.textContent = unread;
+  $('#bell').innerHTML = unread ? `الإشعارات <b>${unread}</b>` : 'الإشعارات';
   for(const e of evs.filter(e=>e.at>notifiedAt).reverse()){
     if('Notification' in window && Notification.permission==='granted' && document.hidden){ try{ new Notification('لوحة المقاطع',{body:e.text}); }catch{} }
   }
@@ -486,19 +455,23 @@ function renderBell(){
   if(!$('#notif').hidden) renderNotif(seen);
 }
 function renderNotif(seen){
-  const evs = myEvents().slice(0,30);
+  const evs = myEvents().slice(0,40);
   const canAsk = 'Notification' in window && Notification.permission==='default';
-  $('#notif').innerHTML = `<h2>الإشعارات ${canAsk?'<button class="btn ghost" id="ask-notif">تفعيل تنبيهات المتصفح</button>':''}</h2>` +
-    (evs.length ? evs.map(e=>`<div class="n-item ${e.at>seen?'unread':''}" ${db.videos[e.videoId]?`data-vid="${e.videoId}"`:''}>${esc(e.text)}<time>${when(e.at)}</time></div>`).join('') : '<div class="n-empty">لا توجد إشعارات</div>');
+  $('#notif').innerHTML = (canAsk ? '<button class="t" id="ask-notif">فعّل تنبيهات المتصفح</button>' : '') +
+    (evs.length ? evs.map(e=>`<div class="n-item ${e.at>seen?'unread':''}" ${db.videos[e.videoId]?`data-vid="${e.videoId}"`:''}>${esc(e.text)}<time>${ago(e.at)}</time></div>`).join('') : '<div class="n-empty">ما فيه إشعارات</div>');
 }
 $('#bell').onclick = () => {
   const p = $('#notif');
   if(!p.hidden){ p.hidden=true; return; }
   const seen = +localStorage.getItem(seenKey()) || 0;
   p.hidden=false; renderNotif(seen);
-  localStorage.setItem(seenKey(), Date.now()); $('#bell-count').hidden=true;
+  localStorage.setItem(seenKey(), Date.now()); $('#bell').textContent='الإشعارات';
 };
-$('#notif').addEventListener('click', e => { const n=e.target.closest('[data-vid]'); if(n){ $('#notif').hidden=true; openPeek(n.dataset.vid); return; } if(e.target.id==='ask-notif') Notification.requestPermission().then(()=>renderNotif(Date.now())); });
+$('#notif').addEventListener('click', e => {
+  const n = e.target.closest('[data-vid]');
+  if(n){ $('#notif').hidden=true; filter='all'; $('#search').value=''; $('#f-type').value=''; $('#f-more').value=''; openId=n.dataset.vid; render(); document.querySelector('.row.open')?.scrollIntoView({block:'center'}); return; }
+  if(e.target.id==='ask-notif') Notification.requestPermission().then(()=>renderNotif(Date.now()));
+});
 document.addEventListener('click', e => { if(!e.target.closest('#notif,#bell')) $('#notif').hidden=true; });
 
 /* ===== نموذج المقطع ===== */
@@ -509,27 +482,24 @@ const radio = (name,val) => { if(val===undefined) return vform.querySelector(`[n
 function syncForm(){
   $('#drive-field').hidden = radio('source')!=='drive';
   $('#f-shcount').hidden = radio('shorts')!=='yes';
-  $('#f-adnote').hidden = radio('ad')!=='yes';
+  $('#adnote-field').hidden = radio('ad')!=='yes';
 }
-let editingId = null, catTouchedSource = false;
+let editingId = null, sourceTouched = false;
 vform.addEventListener('change', e => {
-  if(e.target.name==='source') catTouchedSource = true;
-  if(e.target.name==='cat' && !catTouchedSource && !editingId) radio('source', e.target.value==='خارجي' ? 'falcon' : 'drive');
+  if(e.target.name==='source') sourceTouched = true;
+  if(e.target.name==='cat' && !sourceTouched && !editingId) radio('source', e.target.value==='خارجي' ? 'falcon' : 'drive');
   syncForm();
 });
-function openForm(v){
-  editingId = v ? v.id : null; catTouchedSource = !!v;
-  $('#vform-title').textContent = v ? 'تعديل المقطع' : 'إنشاء مقطع';
-  $('#f-title').value = v?.title || '';
-  radio('cat', v?.category || 'قيمنق');
-  radio('source', v?.source || 'drive');
-  $('#f-drive').value = (v?.driveLinks||[]).join('\n');
-  radio('shorts', v?.shorts ? 'yes' : 'no');
-  radio('shcount', v?.shortsCount || 1);
-  radio('ad', v?.ad ? 'yes' : 'no');
-  $('#f-adnote').value = v?.adNote || '';
-  $('#f-idea').value = v?.thumbIdea || '';
-  $('#f-notes').value = v?.notes || '';
+function openForm(v, asCopy){
+  editingId = v && !asCopy ? v.id : null; sourceTouched = !!v;
+  $('#vform-title').textContent = editingId ? 'تعديل البيانات' : 'مقطع جديد';
+  $('#f-title').value = v ? v.title + (asCopy ? ' (نسخة)' : '') : '';
+  radio('cat', v?.category || 'قيمنق'); radio('source', v?.source || 'drive');
+  $('#f-drive').value = (!asCopy && v?.driveLinks || []).join('\n');
+  radio('shorts', v?.shorts ? 'yes' : 'no'); radio('shcount', v?.shortsCount || 1);
+  radio('ad', v?.ad ? 'yes' : 'no'); $('#f-adnote').value = v?.adNote || '';
+  $('#f-due').value = v?.due || ''; radio('prio', v?.prio || 0);
+  $('#f-idea').value = (!asCopy && v?.thumbIdea) || ''; $('#f-notes').value = (!asCopy && v?.notes) || '';
   syncForm(); $('#dlg-video').showModal(); $('#f-title').focus();
 }
 $('#new-video').onclick = () => openForm(null);
@@ -541,6 +511,7 @@ vform.addEventListener('submit', async e => {
     driveLinks: source==='drive' ? $('#f-drive').value.split('\n').map(cleanUrl).filter(Boolean) : [],
     shorts, shortsCount: shorts ? +radio('shcount') : 0,
     ad, adNote: ad ? $('#f-adnote').value.trim() : '',
+    due: $('#f-due').value, prio: +radio('prio'),
     thumbIdea: $('#f-idea').value.trim(), notes: $('#f-notes').value.trim()
   };
   if(!data.title) return;
@@ -549,78 +520,117 @@ vform.addEventListener('submit', async e => {
     await patchVideo(editingId, data);
     await addEvent('edit', `${USERS[me].name} عدّل بيانات «${data.title}»`, editingId);
   }else{
-    const v = {id:uid(), ...data, status:'new', thumbLink:'', finalLink:'', messages:{}, createdBy:me, createdAt:Date.now(), updatedAt:Date.now()};
-    await createVideo(v); peekId=v.id;
-    await addEvent('created', `${USERS[me].name} أضاف مقطعاً جديداً: «${v.title}»`, v.id);
+    const num = Math.max(0, ...Object.values(db.videos).map(v=>v.num||0)) + 1;
+    const v = {id:uid(), num, ...data, status:'new', colored:false, shortsDone:0, thumbLink:'', thumbReady:false, approvedN:0, messages:{}, versions:{}, createdBy:me, createdAt:Date.now(), updatedAt:Date.now()};
+    await createVideo(v); openId = v.id;
+    await addEvent('created', `${USERS[me].name} أضاف مقطع: «${v.title}»`, v.id);
   }
   render();
 });
 
-/* ===== رابط الثمنيل / النهائي / الفكرة ===== */
+/* ===== نافذة الإدخال: رابط الثمنيل، الفكرة، نسخة جديدة ===== */
 let linkCtx = null;
 const LINK_KINDS = {
-  thumb:{field:'thumbLink', title:'رابط الثمنيل', label:'رابط ملف الثمنيل', url:true,  ev:t=>`تم رفع ثمنيل «${t}»`},
-  final:{field:'finalLink', title:'المقطع النهائي', label:'رابط المقطع بعد المونتاج', url:true, ev:t=>`تم رفع المقطع النهائي «${t}»`},
-  idea: {field:'thumbIdea', title:'فكرة الثمنيل', label:'اكتب الفكرة لمصمم الثمنيل', url:false, ev:t=>`فكرة ثمنيل جديدة للمقطع «${t}»`}
+  thumb:{title:'رابط الثمنيل', label:'رابط ملف الثمنيل', url:true},
+  idea: {title:'فكرة الثمنيل', label:'اكتب الفكرة للمصمم', url:false},
+  ver:  {title:'نسخة جديدة', label:'رابط النسخة (درايف)', url:true}
 };
 function openLink(kind, id){
   const k = LINK_KINDS[kind], v = db.videos[id]; linkCtx = {kind, id};
   $('#lform-title').textContent = k.title+' · '+v.title; $('#l-label').textContent = k.label;
-  const ta = $('#l-val'); ta.value = v[k.field]||''; ta.dir = k.url ? 'ltr' : 'rtl'; ta.rows = k.url ? 2 : 4;
+  const ta = $('#l-val'); ta.value = kind==='thumb' ? v.thumbLink : kind==='idea' ? (v.thumbIdea||'') : '';
+  ta.dir = k.url ? 'ltr' : 'rtl'; ta.rows = k.url ? 2 : 4;
   $('#dlg-link').showModal(); ta.focus();
 }
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault();
-  const {kind,id} = linkCtx, k = LINK_KINDS[kind], raw = $('#l-val').value.trim();
+  const {kind,id} = linkCtx, k = LINK_KINDS[kind], raw = $('#l-val').value.trim(), v = db.videos[id];
   const val = k.url ? cleanUrl(raw) : raw;
-  if(k.url && raw && !val){ toast('الرابط غير صحيح'); return; }
+  if(k.url && (raw || kind==='ver') && !val){ toast('الرابط غير صحيح'); return; }
   $('#dlg-link').close();
-  await patchVideo(id, {[k.field]: val});
-  if(val) await addEvent(kind, k.ev(db.videos[id].title), id);
+  if(kind==='ver'){
+    const x = {id:uid(), n:(vers(v).pop()?.n||0)+1, link:val, by:me, at:Date.now()};
+    v.versions[x.id] = x; await push('PUT', `videos/${id}/versions/${x.id}`, x);
+    await patchVideo(id, {status:'waiting', waitingSince:Date.now()});
+    await addEvent('ver', `نسخة ${x.n} من «${v.title}» جاهزة، بانتظار رد حمادة`, id);
+  }else if(kind==='thumb'){
+    await patchVideo(id, {thumbLink:val});
+    if(val) await addEvent('thumb', `انرفع رابط ثمنيل «${v.title}»`, id);
+  }else{
+    await patchVideo(id, {thumbIdea:val});
+    if(val) await addEvent('idea', `فكرة ثمنيل للمقطع «${v.title}»`, id);
+  }
   render();
 });
 
-/* ===== الرسائل ===== */
-$('#chat-form').addEventListener('submit', async e => {
+/* ===== أحداث الجدول ===== */
+const tbl = $('#table');
+tbl.addEventListener('click', async e => {
+  const s = e.target.closest('[data-sort]');
+  if(s){ const k=s.dataset.sort; sort = sort.key===k ? {key:k, dir:-sort.dir} : {key:k, dir:(k==='num'||k==='updatedAt'||k==='prio') ? -1 : 1}; render(); return; }
+  const c = e.target.closest('[data-copy]');
+  if(c){ try{ await navigator.clipboard.writeText(c.dataset.copy); toast('انتسخ الرابط'); }catch{ toast('ما قدرت أنسخ، انسخه يدوي'); } return; }
+  const b = e.target.closest('button[data-act]');
+  if(b){
+    const {act,id} = b.dataset, v = db.videos[id]; if(!v) return;
+    const name = USERS[me].name;
+    if(act==='edit') openForm(v);
+    else if(act==='dup') openForm(v, true);
+    else if(act==='thumb'||act==='idea'||act==='ver') openLink(act,id);
+    else if(act==='ready'){ await patchVideo(id,{thumbReady:!v.thumbReady}); await addEvent('thumb', v.thumbReady ? `ثمنيل «${v.title}» جاهز ✅` : `ثمنيل «${v.title}» رجع ناقص`, id); }
+    else if(act==='color'){ await patchVideo(id,{colored:!v.colored}); await addEvent('color', v.colored ? `«${v.title}» متلوّن ✅` : `«${v.title}» رجع غير ملوّن`, id); }
+    else if(act==='sh+'||act==='sh-'){
+      const n = Math.min(v.shortsCount, Math.max(0, (v.shortsDone||0) + (act==='sh+'?1:-1)));
+      if(n!==(v.shortsDone||0)){ await patchVideo(id,{shortsDone:n}); await addEvent('shorts', `شورتات «${v.title}»: جاهز ${n} من ${v.shortsCount}`, id); }
+    }
+    else if(act==='approve'){
+      const n = vers(v).pop().n;
+      await patchVideo(id,{approvedN:n, status:'done', waitingSince:0});
+      await addEvent('approve', `حمادة اعتمد نسخة ${n} من «${v.title}» ✅`, id);
+    }
+    else if(act==='reject'){ $('#chat-input')?.focus(); toast('اكتب ملاحظاتك في الرسائل وأرسلها'); return; }
+    else if(act==='del'){
+      if(!confirm(`حذف المقطع «${v.title}» نهائياً؟`)) return;
+      delete db.videos[id]; openId=null; await push('DELETE','videos/'+id);
+      await addEvent('deleted', `${name} حذف المقطع «${v.title}»`, id);
+    }
+    render(); return;
+  }
+  if(e.target.closest('.detail')) return;
+  const r = e.target.closest('[data-open]');
+  if(r){ openId = openId===r.dataset.open ? null : r.dataset.open; render(); }
+});
+async function setStatus(v, st){
+  if(v.status===st) return;
+  await patchVideo(v.id, {status:st, waitingSince: st==='waiting' ? Date.now() : 0});
+  await addEvent('status', `«${v.title}»: ${STATUS[st]}`, v.id); render();
+}
+let dragId = null;
+tbl.addEventListener('dragstart', e => { const c = e.target.closest?.('.card'); if(c){ dragId = c.dataset.open; e.dataTransfer.effectAllowed='move'; } });
+tbl.addEventListener('dragover', e => { const c = e.target.closest?.('.col'); if(c && dragId){ e.preventDefault(); c.classList.add('over'); } });
+tbl.addEventListener('dragleave', e => { e.target.closest?.('.col')?.classList.remove('over'); });
+tbl.addEventListener('drop', e => { const c = e.target.closest?.('.col'); if(c && dragId && db.videos[dragId]){ e.preventDefault(); setStatus(db.videos[dragId], c.dataset.col); } dragId=null; });
+tbl.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-open]')) e.target.click(); });
+tbl.addEventListener('change', async e => {
+  const pr = e.target.closest('select[data-act=prio]');
+  if(pr){ const v = db.videos[pr.dataset.id]; await patchVideo(v.id,{prio:+pr.value}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+pr.value]}`, v.id); pr.blur(); render(); return; }
+  const s = e.target.closest('select[data-act=status]'); if(!s) return;
+  const v = db.videos[s.dataset.id];
+  s.blur(); await setStatus(v, s.value);
+});
+tbl.addEventListener('submit', async e => {
+  const fm = e.target.closest('form.chat'); if(!fm) return;
   e.preventDefault();
-  const text = $('#chat-input').value.trim(), v = db.videos[peekId]; if(!text || !v) return;
-  const m = {id:uid(), by:me, text, at:Date.now()}, id = v.id;
-  v.messages[m.id] = m; $('#chat-input').value=''; render();
-  $('#peek-body').scrollTop = $('#peek-body').scrollHeight;
+  const inp = fm.querySelector('input'), text = inp.value.trim(), id = fm.dataset.id, v = db.videos[id]; if(!text || !v) return;
+  const m = {id:uid(), by:me, text, at:Date.now()};
+  v.messages[m.id] = m; inp.value=''; render();
   await push('PUT', `videos/${id}/messages/${m.id}`, m);
   if(me==='client' && v.status==='waiting'){
     await patchVideo(id, {status:'editing', waitingSince:0});
-    await addEvent('msg', `حمادة ردّ على «${v.title}»، ورجع المقطع إلى «${STATUS.editing}»`, id);
-  }else await addEvent('msg', `${USERS[me].name} كتب رسالة على «${v.title}»`, id);
+    await addEvent('msg', `حمادة ردّ على «${v.title}»، ورجع المقطع للمونتاج`, id);
+  }else{ await patchVideo(id, {}); await addEvent('msg', `${USERS[me].name} كتب رسالة على «${v.title}»`, id); }
   render();
 });
-
-/* ===== الأزرار ===== */
-$('#list').addEventListener('click', e => {
-  const g = e.target.closest('[data-group]');
-  if(g){ const k=g.dataset.group; closedGroups.has(k) ? closedGroups.delete(k) : closedGroups.add(k); render(); return; }
-  const r = e.target.closest('[data-open]'); if(r) openPeek(r.dataset.open);
-});
-$('#list').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-open]')) openPeek(e.target.dataset.open); });
-$('#peek').addEventListener('click', async e => {
-  if(e.target.closest('[data-peek-close]')) return closePeek();
-  const b = e.target.closest('button[data-act]'); if(!b) return;
-  const {act,id} = b.dataset, v = db.videos[id]; if(!v) return;
-  if(act==='edit') openForm(v);
-  else if(act==='thumb'||act==='final'||act==='idea') openLink(act,id);
-  else if(act==='del'){
-    if(!confirm(`حذف المقطع «${v.title}» نهائياً؟`)) return;
-    delete db.videos[id]; peekId=null; await push('DELETE','videos/'+id);
-    await addEvent('deleted', `${USERS[me].name} حذف المقطع «${v.title}»`, id); render();
-  }
-});
-$('#peek').addEventListener('change', async e => {
-  const s = e.target.closest('select[data-act=status]'); if(!s) return;
-  const v = db.videos[s.dataset.id];
-  await patchVideo(v.id, {status:s.value, waitingSince: s.value==='waiting' ? Date.now() : 0});
-  await addEvent('status', `«${v.title}»: ${STATUS[s.value]}`, v.id); render();
-});
-document.addEventListener('keydown', e => { if(e.key==='Escape' && peekId && !document.querySelector('dialog[open]')) closePeek(); });
 document.addEventListener('click', e => { if(e.target.matches('[data-close]')) e.target.closest('dialog').close(); });
 
 /* ===== التحديث التلقائي ===== */
@@ -628,7 +638,7 @@ async function refresh(){
   if(!me) return;
   const before = JSON.stringify(db);
   await pull();
-  if(JSON.stringify(db)!==before && !document.querySelector('#peek select:focus')) render();
+  if(JSON.stringify(db)!==before && !document.querySelector('#table select:focus')) render();
 }
 if(SYNC_URL) setInterval(()=>{ if(!document.hidden) refresh(); }, 6000);
 else window.addEventListener('storage', e => { if(e.key===LS_KEY) refresh(); });
