@@ -112,7 +112,7 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .search input{width:100%;padding-inline-start:36px}
 
 /* الجدول */
-#table{--cols:34px minmax(0,1fr) 88px 172px 84px 92px 84px;background:var(--panel);border-radius:16px;padding:6px;font-variant-numeric:tabular-nums}
+#table{--cols:34px minmax(0,1fr) 88px 172px 64px 84px 92px 84px;background:var(--panel);border-radius:16px;padding:6px;font-variant-numeric:tabular-nums}
 #table.thumbview{--cols:34px minmax(0,1fr) 88px 120px 92px}
 .thead,.row{display:grid;grid-template-columns:var(--cols);gap:12px;align-items:center;padding:0 12px}
 .thead{padding-block:8px 6px}
@@ -129,6 +129,8 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .c-st{font-size:13px;display:flex;align-items:center;gap:6px}
 .st-new{color:var(--st-new)} .st-editing{color:var(--st-editing)} .st-waiting{color:var(--st-waiting)} .st-done{color:var(--st-done)}
 .late,.p1{color:var(--danger)}
+.c-prog{font-size:12.5px;color:var(--muted)}
+.ask{font-size:12.5px;color:var(--muted)}
 .c-prio{font-size:12.5px;display:flex;align-items:center;gap:5px}
 .prog{display:flex;gap:3px}
 .prog i{width:11px;height:5px;border-radius:3px;background:var(--field)}
@@ -206,7 +208,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 #toast{position:fixed;bottom:24px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--text);color:var(--deep);padding:9px 18px;border-radius:10px;font-weight:500;z-index:20;animation:drop .2s ease-out}
 
 @media (max-width:980px){
-  #table{--cols:34px minmax(0,1fr) 150px 84px}
+  #table{--cols:34px minmax(0,1fr) 150px 64px 84px}
   .c-cat,.c-date.upd,.c-prio,.thead .h-cat,.thead .h-upd,.thead .h-prio{display:none}
 }
 @media (max-width:760px){
@@ -549,10 +551,10 @@ function steps(v){
     ...(v.shorts ? [['شورت', d || (v.shortsCount>0 && (v.shortsDone||0)>=v.shortsCount)]] : []),
     ['ثمنيل', d || !!v.thumbReady], ['اعتماد', d]];
 }
-const progress = v => { const s = steps(v); return s.filter(x=>x[1]).length / s.length; };
+const progress = v => v.status==='done' ? 100 : Math.max(0, Math.min(100, Math.round(+v.progress||0)));
 const COLS = () => isThumb()
   ? [['num','#'],['title','المقطع'],['category','النوع'],['thumb','الثمنيل'],['updatedAt','آخر تحديث']]
-  : [['num','#'],['title','المقطع'],['category','النوع'],['status','الحالة'],['prio','الأولوية'],['due','التسليم'],['updatedAt','آخر تحديث']];
+  : [['num','#'],['title','المقطع'],['category','النوع'],['status','الحالة'],['progress','التقدم'],['prio','الأولوية'],['due','التسليم'],['updatedAt','آخر تحديث']];
 const HCLASS = {num:'h-num',category:'h-cat',prio:'h-prio',due:'h-date',updatedAt:'h-upd',progress:'h-prog'};
 function sortVal(v,k){
   if(k==='status') return (ST_ORDER_ALL[me]||ST_ORDER_ALL.editor)[v.status]*10 - (v.prio?1:0);
@@ -586,6 +588,7 @@ function rowHtml(v){
   const cells = isThumb()
     ? `<span class="c-st ${v.thumbReady?'st-done':'st-new'}">${ic(v.thumbReady?'checkc':'circle',15)}<span>${v.thumbReady?'تم':'ناقص'}</span></span>`
     : stHtml(v.status)
+      + `<span class="c-prog">${progress(v)}%</span>`
       + `<span class="c-prio p${v.prio||0}">${v.prio ? ic('flag',14)+PRIO[v.prio] : ''}</span>`
       + `<span class="c-date ${isLate(v)?'late':''}">${dueText(v)}</span>`;
   return `<div class="row ${open?'open':''}" data-open="${v.id}" tabindex="0" role="button" aria-expanded="${open}">${head}${cells}${upd}</div>` + (stPick.id===v.id && me==='client' && v.status==='waiting' ? stMenuHtml(v) : '') + (open ? detailHtml(v) : '');
@@ -614,32 +617,27 @@ function detailHtml(v){
   const dots = `<span class="dots" aria-label="الشورتات الجاهزة">${Array.from({length:v.shortsCount},(_,i)=> ed
         ? `<button class="${i<(v.shortsDone||0)?'on':''}" data-act="shset" data-n="${i+1}" data-id="${id}" aria-label="شورت ${i+1}">${ic('check',13)}</button>`
         : `<i class="${i<(v.shortsDone||0)?'on':''}">${ic('check',13)}</i>`).join('')}</span><span class="no">جاهز ${v.shortsDone||0} من ${v.shortsCount}</span>`;
-  const shorts = !v.shorts ? no('غير مطلوب')
-    : v.shortsCount ? dots + (ed && v.shortsAuto ? btn('shcount',id,'غيّر العدد','pencil','',0) : '')
-    : ed ? `<span>كم شورت يطلع منه؟</span>${[1,2,3,4,5].map(n=>btn('shcount',id,n,'','',n)).join('')}`
-    : no('مطلوب، والعدد يحدده جواد');
+  const shOff = btn('shreq',id,'إلغاء الشورت','','',0);
+  const shorts = !v.shorts ? `${no('غير مطلوب')}<span class="ask">اطلب شورت:</span>${btn('shreq',id,'1','','',1)}${btn('shreq',id,'2','','',2)}${btn('shreq',id,'شوف المناسب','','','auto')}`
+    : v.shortsCount ? dots + (ed && v.shortsAuto ? btn('shcount',id,'غيّر العدد','pencil','',0) : '') + shOff
+    : (ed ? `<span>كم شورت يطلع منه؟</span>${[1,2,3,4,5].map(n=>btn('shcount',id,n,'','',n)).join('')}` : no('مطلوب، والعدد يحدده جواد')) + shOff;
   const vs = vers(v), last = vs[vs.length-1];
   const verHtml = (vs.length ? vs.map(x => `<div class="ver"><b>نسخة ${x.n}</b>${link(x.link)}<time>${ago(x.at)}</time>${v.approvedN===x.n?`<span class="check on">${ic('checkc',15)}معتمدة</span>`:''}</div>`).join('') : `<div class="no">ما فيه نسخ للحين</div>`)
     + `<div class="ver">${ed ? btn('ver',id,'نسخة جديدة','plus') : ''}${me==='client' && last && v.approvedN!==last.n ? btn('approve',id,`اعتماد نسخة ${last.n}`,'check','go')+btn('reject',id,'عليها ملاحظات','msg') : ''}</div>`;
   const ms = Object.values(v.messages).sort((a,b)=>a.at-b.at);
   const log = Object.values(db.events).filter(e=>e.videoId===id).sort((a,b)=>b.at-a.at);
-  return `<div class="detail${anim}">
+  return `<div class="detail one${anim}">
     <div class="props">
       ${pr(ST_ICON[v.status],'الحالة', st)}
+      ${pr('layers','التقدم', ed ? sel('progress', [0,10,20,30,40,50,60,70,80,90,100].map(n=>[n,n+'%']), Math.round(progress(v)/10)*10) : progress(v)+'%')}
       ${pr('flag','الأولوية', sel('prio', PRIO.map((l,i)=>[i,l]), v.prio||0))}
       ${pr('cal','التسليم', (v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد')) + (v.prio===1 ? btn('due',id, v.due?'تغيير':'حدد تاريخ','cal') : ''))}
       ${pr('folder','مصدر المقطع', src)}
       ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed) + (v.colored ? '' : v.colorReq ? `<span class="req">${ic('flag',13)}حمادة طالب تلوين</span>`+(me==='client' ? btn('colorreq',id,'إلغاء الطلب','') : '') : (me==='client' ? btn('colorreq',id,'اطلب تلوين','drop','go') : '')))}
       ${pr('phone','الشورت', shorts)}
-      ${pr('mega','الإعلان', v.ad ? 'فيه إعلان'+(v.adNote?' · '+esc(v.adNote):'') : no('ما فيه'))}
+      ${pr('mega','الإعلان', v.ad ? `<span>فيه إعلان${v.adNote?' · '+esc(v.adNote):''}</span>${btn('ad',id,'تعديل','pencil')}${btn('adoff',id,'شيل الإعلان','')}` : no('ما فيه')+btn('ad',id,'أضف إعلان','plus'))}
       ${pr('image','الثمنيل', thumb)}
       ${v.notes ? pr('note','ملاحظات', esc(v.notes)) : ''}
-    </div>
-    <div class="side">
-      <div class="sec"><h4>${ic('msg',15)}الرسائل</h4>
-        <div class="msgs">${ms.length ? ms.map(m=>`<div class="msg ${m.by===me?'me':''}">${avatar(m.by)}<p><small>${esc(USERS[m.by]?.name||'')} · ${ago(m.at)}</small>${esc(m.text)}</p></div>`).join('') : no('ما فيه رسائل')}</div>
-        <form class="chat" data-id="${id}"><input type="text" id="chat-input" placeholder="اكتب رسالة" aria-label="رسالة" maxlength="1000" autocomplete="off"><button type="submit" aria-label="إرسال">${ic('send',16)}</button></form>
-      </div>
     </div>
     <details class="logbox" ${logOpen?'open':''}><summary>${ic('history',15)}السجل (${log.length})</summary>${log.map(e=>`<div class="log"><span>${esc(e.text)}</span><time>${when(e.at)}</time></div>`).join('')}</details>
     <div class="foot">${btn('edit',id,'تعديل البيانات','pencil')}${btn('dup',id,'تكرار','copy')}${btn('del',id, delArm.id===id && Date.now()-delArm.t<6000 ? 'اضغط مرة ثانية لتأكيد الحذف' : 'حذف','trash','danger')}<span class="by">أضافه ${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}</span></div>
@@ -799,12 +797,13 @@ const LINK_KINDS = {
   thumb:{title:'رابط الثمنيل', label:'رابط الثمنيل على الدرايف', url:true},
   idea: {title:'فكرة الثمنيل', label:'اكتب الفكرة للمصمم', url:false},
   ver:  {title:'نسخة جديدة', label:'رابط النسخة (درايف)', url:true},
-  due:  {title:'مستعجل', label:'حدد تاريخ التسليم', url:false}
+  due:  {title:'مستعجل', label:'حدد تاريخ التسليم', url:false},
+  ad:   {title:'إعلان', label:'اكتب تفاصيل الإعلان (اختياري)', url:false}
 };
 function openLink(kind, id){
   const k = LINK_KINDS[kind], v = db.videos[id]; linkCtx = {kind, id};
   $('#lform-title').textContent = k.title+' · '+v.title; $('#l-label').textContent = k.label;
-  const ta = $('#l-val'); ta.value = kind==='thumb' ? v.thumbLink : kind==='idea' ? (v.thumbIdea||'') : '';
+  const ta = $('#l-val'); ta.value = kind==='thumb' ? v.thumbLink : kind==='idea' ? (v.thumbIdea||'') : kind==='ad' ? (v.adNote||'') : '';
   ta.dir = k.url ? 'ltr' : 'rtl'; ta.rows = k.url ? 2 : 4;
   ta.hidden = kind==='due'; $('#l-date').hidden = kind!=='due'; $('#l-date').value = v.due||'';
   $('#dlg-link').showModal(); (kind==='due' ? $('#l-date') : ta).focus();
@@ -828,6 +827,9 @@ $('#lform').addEventListener('submit', async e => {
   }else if(kind==='thumb'){
     await patchVideo(id, {thumbLink:val, thumbReady:!!val});
     if(val) await addEvent('thumb', `${USERS[me].name} رفع ثمنيل «${v.title}»: تم`, id);
+  }else if(kind==='ad'){
+    await patchVideo(id, {ad:true, adNote:val});
+    await addEvent('edit', `${USERS[me].name} حط إعلان على «${v.title}»${val ? ': '+val : ''}`, id); toast('انحفظ الإعلان');
   }else{
     await patchVideo(id, {thumbIdea:val});
     if(val) await addEvent('idea', `فكرة ثمنيل للمقطع «${v.title}»`, id);
@@ -855,7 +857,13 @@ tbl.addEventListener('click', async e => {
     const name = USERS[me].name;
     if(act==='edit') openForm(v);
     else if(act==='dup') openForm(v, true);
-    else if(act==='thumb'||act==='idea'||act==='ver'||act==='due') openLink(act,id);
+    else if(act==='thumb'||act==='idea'||act==='ver'||act==='due'||act==='ad') openLink(act,id);
+    else if(act==='adoff'){ await patchVideo(id,{ad:false, adNote:''}); await addEvent('edit', `${name} شال الإعلان من «${v.title}»`, id); }
+    else if(act==='shreq'){
+      const n = b.dataset.n;
+      if(n==='0'){ await patchVideo(id,{shorts:false, shortsAuto:false, shortsCount:0, shortsDone:0}); await addEvent('shorts', `${name} لغى الشورت من «${v.title}»`, id); }
+      else{ const auto = n==='auto'; await patchVideo(id,{shorts:true, shortsAuto:auto, shortsCount:auto?0:+n, shortsDone:0}); await addEvent('shorts', `${name} طلب شورت للمقطع «${v.title}»: ${auto ? 'العدد يحدده جواد' : n}`, id); toast('انحفظ طلب الشورت'); }
+    }
     else if(act==='ready'){ await patchVideo(id,{thumbReady:!v.thumbReady}); await addEvent('thumb', v.thumbReady ? `ثمنيل «${v.title}»: تم` : `ثمنيل «${v.title}» رجع ناقص`, id); }
     else if(act==='colorreq'){ await patchVideo(id,{colorReq:!v.colorReq}); await addEvent('color', v.colorReq ? `حمادة طلب تلوين «${v.title}»` : `حمادة لغى طلب تلوين «${v.title}»`, id); toast(v.colorReq ? 'انرسل طلب التلوين' : 'انلغى الطلب'); }
     else if(act==='color'){ await patchVideo(id,{colored:!v.colored, colorReq:false}); await addEvent('color', v.colored ? `«${v.title}» متلوّن` : `«${v.title}» رجع غير ملوّن`, id); }
@@ -898,7 +906,8 @@ tbl.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[
 tbl.addEventListener('change', async e => {
   const s = e.target.closest('select[data-act]'); if(!s) return;
   const v = db.videos[s.dataset.id]; s.blur();
-  if(s.dataset.act==='prio'){ await patchVideo(v.id, +s.value===1 ? {prio:1} : {prio:0, due:''}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); if(+s.value===1) openLink('due', v.id); }
+  if(s.dataset.act==='progress'){ await patchVideo(v.id, {progress:+s.value}); render(); }
+  else if(s.dataset.act==='prio'){ await patchVideo(v.id, +s.value===1 ? {prio:1} : {prio:0, due:''}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); if(+s.value===1) openLink('due', v.id); }
   else await setStatus(v, s.value);
 });
 tbl.addEventListener('submit', async e => {
