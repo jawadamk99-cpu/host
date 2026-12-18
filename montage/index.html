@@ -274,7 +274,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
       <div class="field"><span class="lbl">الأولوية</span>
         <div class="seg"><input type="radio" name="prio" id="f-p0" value="0"><label for="f-p0">عادي</label><input type="radio" name="prio" id="f-p1" value="1"><label for="f-p1">مهم</label><input type="radio" name="prio" id="f-p2" value="2"><label for="f-p2">مستعجل</label></div>
       </div>
-      <div class="field"><label for="f-due">موعد التسليم (اختياري)</label><input id="f-due" type="date"></div>
+      <div class="field" id="due-field"><label for="f-due">حدد تاريخ التسليم</label><input id="f-due" type="date"></div>
     </div>
     <div class="field"><label for="f-idea">فكرة الثمنيل (اختياري)</label><textarea id="f-idea" maxlength="1000"></textarea></div>
     <div class="field"><label for="f-notes">ملاحظات (غير مطلوب)</label><textarea id="f-notes" maxlength="2000"></textarea></div>
@@ -285,7 +285,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <dialog id="dlg-link">
   <form class="dlg" id="lform" method="dialog">
     <h2 id="lform-title"></h2>
-    <div class="field"><label for="l-val" id="l-label"></label><textarea id="l-val"></textarea></div>
+    <div class="field"><label for="l-val" id="l-label"></label><textarea id="l-val"></textarea><input type="date" id="l-date" aria-label="تاريخ التسليم" hidden></div>
     <div class="dlg-actions"><button class="main-btn" type="submit">حفظ</button><button class="ghost" type="button" data-close>إلغاء</button></div>
   </form>
 </dialog>
@@ -297,7 +297,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 // للربط أونلاين: ضع هنا رابط Firebase Realtime Database (مثل https://xxxx.firebaseio.com). فارغ = الحفظ على هذا الجهاز فقط.
 const SYNC_URL = '';
 const USERS = {
-  editor:{name:'جواد',   role:'المونتير',      pin:'0000', color:'#4fd1c5'},
+  editor:{name:'جواد',   role:'',      pin:'0000', color:'#4fd1c5'},
   client:{name:'حمادة',  role:'',        pin:'1111', color:'#ff8a5c'},
   thumb: {name:'المصمم', role:'مصمم الثمنيل', pin:'2222', color:'#b197fc'}
 };
@@ -553,7 +553,7 @@ function detailHtml(v){
     <div class="props">
       ${pr(ST_ICON[v.status],'الحالة', st)}
       ${pr('flag','الأولوية', sel('prio', PRIO.map((l,i)=>[i,l]), v.prio||0))}
-      ${pr('cal','التسليم', v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد'))}
+      ${pr('cal','التسليم', (v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد')) + (v.prio===2 ? btn('due',id, v.due?'تغيير':'حدد تاريخ','cal') : ''))}
       ${pr('folder','مصدر المقطع', src)}
       ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed))}
       ${pr('phone','الشورت', shorts)}
@@ -663,18 +663,18 @@ function syncForm(){
   $('#drive-field').hidden = radio('source')!=='drive';
   $('#f-shcount').hidden = radio('shorts')!=='yes';
   $('#adnote-field').hidden = radio('ad')!=='yes';
+  $('#due-field').hidden = radio('prio')!=='2';
 }
 let editingId = null, sourceTouched = false;
 vform.addEventListener('change', e => {
   if(e.target.name==='source') sourceTouched = true;
-  if(e.target.name==='cat' && !sourceTouched && !editingId) radio('source', e.target.value==='جماعي' ? 'falcon' : 'drive');
   syncForm();
 });
 function openForm(v, asCopy){
   editingId = v && !asCopy ? v.id : null; sourceTouched = !!v;
   $('#vform-title').textContent = editingId ? 'تعديل البيانات' : 'مقطع جديد';
   $('#f-title').value = v ? v.title + (asCopy ? ' (نسخة)' : '') : '';
-  radio('cat', v?.category || 'قيمنق'); radio('source', v?.source || 'drive');
+  radio('cat', v?.category || 'قيمنق'); radio('source', v?.source || 'falcon');
   $('#f-drive').value = (!asCopy && v?.driveLinks || []).join('\n');
   radio('shorts', v?.shorts ? 'yes' : 'no'); radio('shcount', v?.shortsAuto ? 'auto' : (v?.shortsCount || 1));
   radio('ad', v?.ad ? 'yes' : 'no'); $('#f-adnote').value = v?.adNote || '';
@@ -691,7 +691,7 @@ vform.addEventListener('submit', async e => {
     driveLinks: source==='drive' ? $('#f-drive').value.split('\n').map(cleanUrl).filter(Boolean) : [],
     shorts, shortsAuto: shorts && radio('shcount')==='auto', shortsCount: !shorts || radio('shcount')==='auto' ? 0 : +radio('shcount'),
     ad, adNote: ad ? $('#f-adnote').value.trim() : '',
-    due: $('#f-due').value, prio: +radio('prio'),
+    due: radio('prio')==='2' ? $('#f-due').value : '', prio: +radio('prio'),
     thumbIdea: $('#f-idea').value.trim(), notes: $('#f-notes').value.trim()
   };
   if(!data.title) return;
@@ -718,14 +718,16 @@ let linkCtx = null;
 const LINK_KINDS = {
   thumb:{title:'رابط الثمنيل', label:'رابط ملف الثمنيل', url:true},
   idea: {title:'فكرة الثمنيل', label:'اكتب الفكرة للمصمم', url:false},
-  ver:  {title:'نسخة جديدة', label:'رابط النسخة (درايف)', url:true}
+  ver:  {title:'نسخة جديدة', label:'رابط النسخة (درايف)', url:true},
+  due:  {title:'مستعجل', label:'حدد تاريخ التسليم', url:false}
 };
 function openLink(kind, id){
   const k = LINK_KINDS[kind], v = db.videos[id]; linkCtx = {kind, id};
   $('#lform-title').textContent = k.title+' · '+v.title; $('#l-label').textContent = k.label;
   const ta = $('#l-val'); ta.value = kind==='thumb' ? v.thumbLink : kind==='idea' ? (v.thumbIdea||'') : '';
   ta.dir = k.url ? 'ltr' : 'rtl'; ta.rows = k.url ? 2 : 4;
-  $('#dlg-link').showModal(); ta.focus();
+  ta.hidden = kind==='due'; $('#l-date').hidden = kind!=='due'; $('#l-date').value = v.due||'';
+  $('#dlg-link').showModal(); (kind==='due' ? $('#l-date') : ta).focus();
 }
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault();
@@ -733,7 +735,10 @@ $('#lform').addEventListener('submit', async e => {
   const val = k.url ? cleanUrl(raw) : raw;
   if(k.url && (raw || kind==='ver') && !val){ toast('الرابط غير صحيح'); return; }
   $('#dlg-link').close();
-  if(kind==='ver'){
+  if(kind==='due'){
+    const d = $('#l-date').value;
+    if(d && d!==v.due){ await patchVideo(id,{due:d}); await addEvent('prio', `موعد تسليم «${v.title}»: ${dfmt.format(new Date(d+'T12:00'))}`, id); }
+  }else if(kind==='ver'){
     const x = {id:uid(), n:(vers(v).pop()?.n||0)+1, link:val, by:me, at:Date.now()};
     v.versions[x.id] = x; await push('PUT', `videos/${id}/versions/${x.id}`, x);
     await patchVideo(id, {status:'waiting', waitingSince:Date.now()});
@@ -767,7 +772,7 @@ tbl.addEventListener('click', async e => {
     const name = USERS[me].name;
     if(act==='edit') openForm(v);
     else if(act==='dup') openForm(v, true);
-    else if(act==='thumb'||act==='idea'||act==='ver') openLink(act,id);
+    else if(act==='thumb'||act==='idea'||act==='ver'||act==='due') openLink(act,id);
     else if(act==='ready'){ await patchVideo(id,{thumbReady:!v.thumbReady}); await addEvent('thumb', v.thumbReady ? `ثمنيل «${v.title}» جاهز` : `ثمنيل «${v.title}» رجع ناقص`, id); }
     else if(act==='color'){ await patchVideo(id,{colored:!v.colored}); await addEvent('color', v.colored ? `«${v.title}» متلوّن` : `«${v.title}» رجع غير ملوّن`, id); }
     else if(act==='shcount'){
@@ -801,7 +806,7 @@ tbl.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[
 tbl.addEventListener('change', async e => {
   const s = e.target.closest('select[data-act]'); if(!s) return;
   const v = db.videos[s.dataset.id]; s.blur();
-  if(s.dataset.act==='prio'){ await patchVideo(v.id,{prio:+s.value}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); }
+  if(s.dataset.act==='prio'){ await patchVideo(v.id, +s.value===2 ? {prio:2} : {prio:+s.value, due:''}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); if(+s.value===2) openLink('due', v.id); }
   else await setStatus(v, s.value);
 });
 tbl.addEventListener('submit', async e => {
