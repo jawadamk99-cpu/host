@@ -123,7 +123,7 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .c-cat i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .c-st{font-size:13px;display:flex;align-items:center;gap:6px}
 .st-new{color:var(--st-new)} .st-editing{color:var(--st-editing)} .st-waiting{color:var(--st-waiting)} .st-done{color:var(--st-done)}
-.late,.p2{color:var(--danger)} .p1{color:var(--st-waiting)}
+.late,.p1{color:var(--danger)}
 .c-prio{font-size:12.5px;display:flex;align-items:center;gap:5px}
 .prog{display:flex;gap:3px}
 .prog i{width:11px;height:5px;border-radius:3px;background:var(--field)}
@@ -272,7 +272,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div class="field" id="adnote-field"><label for="f-adnote">تفاصيل الإعلان (اختياري)</label><input id="f-adnote" type="text" maxlength="300"></div>
     <div class="two">
       <div class="field"><span class="lbl">الأولوية</span>
-        <div class="seg"><input type="radio" name="prio" id="f-p0" value="0"><label for="f-p0">عادي</label><input type="radio" name="prio" id="f-p1" value="1"><label for="f-p1">مهم</label><input type="radio" name="prio" id="f-p2" value="2"><label for="f-p2">مستعجل</label></div>
+        <div class="seg"><input type="radio" name="prio" id="f-p0" value="0"><label for="f-p0">عادي</label><input type="radio" name="prio" id="f-p1" value="1"><label for="f-p1">مستعجل</label></div>
       </div>
       <div class="field" id="due-field"><label for="f-due">حدد تاريخ التسليم</label><input id="f-due" type="date"></div>
     </div>
@@ -305,7 +305,7 @@ const CATS = {'قيمنق':'#b197fc','فلوق':'#5cc8e0','جماعي':'#f5a35c'
 const STATUS = { new:'لم يتمنتج', editing:'قاعد يتمنتج', waiting:'بانتظار رد حمادة', done:'مكتمل' };
 const ST_ICON = { new:'circle', editing:'scissors', waiting:'hourglass', done:'checkc' };
 const ST_ORDER = {waiting:0, editing:1, new:2, done:3};
-const PRIO = ['عادي','مهم','مستعجل'];
+const PRIO = ['عادي','مستعجل'];
 const LS_KEY='montage-board-v1', LS_USER='montage-user';
 
 /* ===== الأيقونات ===== */
@@ -362,7 +362,7 @@ let writeSeq = 0, me = null, filter = 'active', loadedAt = Date.now(), notifiedA
 
 function normalize(raw){
   const d = {videos:(raw&&raw.videos)||{}, events:(raw&&raw.events)||{}};
-  for(const v of Object.values(d.videos)){ v.driveLinks = v.driveLinks||[]; v.messages = v.messages||{}; v.versions = v.versions||{}; }
+  for(const v of Object.values(d.videos)){ v.driveLinks = v.driveLinks||[]; v.messages = v.messages||{}; v.versions = v.versions||{}; v.prio = v.prio ? 1 : 0; }
   return d;
 }
 function setNet(state){
@@ -445,7 +445,7 @@ function logout(){
   $('#app').hidden=true; $('#login').hidden=false; $('#pin-boxes').hidden=true; $('#pin-label').textContent=''; $('#pin').value=''; pinState(); renderLogin();
 }
 async function enter(u){
-  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'active'; sort = {key:'num', dir:-1};
+  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'all'; sort = {key:'num', dir:-1};
   document.documentElement.style.setProperty('--accent', USERS[u].color);
   $('#login').hidden=true; $('#app').hidden=false;
   $('#brand-ic').innerHTML = ic('film',17); $('#search-ic').innerHTML = ic('search',16);
@@ -553,7 +553,7 @@ function detailHtml(v){
     <div class="props">
       ${pr(ST_ICON[v.status],'الحالة', st)}
       ${pr('flag','الأولوية', sel('prio', PRIO.map((l,i)=>[i,l]), v.prio||0))}
-      ${pr('cal','التسليم', (v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد')) + (v.prio===2 ? btn('due',id, v.due?'تغيير':'حدد تاريخ','cal') : ''))}
+      ${pr('cal','التسليم', (v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد')) + (v.prio===1 ? btn('due',id, v.due?'تغيير':'حدد تاريخ','cal') : ''))}
       ${pr('folder','مصدر المقطع', src)}
       ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed))}
       ${pr('phone','الشورت', shorts)}
@@ -585,15 +585,15 @@ function render(){
     ? (cnt(v=>!v.thumbReady) ? `باقي ثمنيل ${nv(cnt(v=>!v.thumbReady))}` : 'كل الثمنيلات جاهزة')
     : !all.length ? 'ما فيه مقاطع للحين، ابدأ بأول مقطع'
     : me==='client' ? (nWait ? `${nv(nWait)} بانتظار ردّك` : 'ما فيه شيء ينتظر ردّك')
-    : (nAct ? `${nv(nAct)} تحت الشغل` : 'ما فيه شغل معلّق') + (nWait ? ` · ${nWait} بانتظار رد حمادة` : '') + (nLate ? ` · ${nLate} متأخر` : '');
+    : (nAct ? `${nv(nAct)} ما اكتملت` : 'كل المقاطع مكتملة') + (nWait ? ` · ${nWait} بانتظار رد حمادة` : '') + (nLate ? ` · ${nLate} متأخر` : '');
   const tabs = isThumb()
     ? [['todo','الناقصة',cnt(v=>!v.thumbReady),'--st-waiting'],['ready','الجاهزة',cnt(v=>v.thumbReady),'--st-done'],['all','الكل',all.length,'']]
-    : [['active','الشغّالة',nAct,'--accent'],['waiting',me==='client'?'بانتظار ردّك':'بانتظار رد حمادة',nWait,'--st-waiting'],['editing','قاعد يتمنتج',cnt(v=>v.status==='editing'),'--st-editing'],['late','متأخرة',nLate,'--danger'],['done','مكتملة',cnt(v=>v.status==='done'),'--st-done'],['all','الكل',all.length,'']];
+    : [['all','الكل',all.length,'--accent'],['new','لم يتمنتج',cnt(v=>v.status==='new'),'--st-new'],['editing','قاعد يتمنتج',cnt(v=>v.status==='editing'),'--st-editing'],['waiting',me==='client'?'بانتظار ردّك':'بانتظار رد حمادة',nWait,'--st-waiting'],['done','مكتملة',cnt(v=>v.status==='done'),'--st-done'],['late','متأخرة',nLate,'--danger']];
   $('#tabs').innerHTML = tabs.map(([k,l,n,c]) => `<button class="stat ${filter===k?'on':''}" data-tab="${k}" ${c?`style="--c:var(${c})"`:''}><b>${n}</b><span>${l}</span></button>`).join('');
   const q = $('#search').value.trim().toLowerCase(), ty = $('#f-type').value, mo = isThumb() ? '' : $('#f-more').value;
   const pass = {
     all:()=>true, active:v=>v.status!=='done', todo:v=>!v.thumbReady, ready:v=>v.thumbReady, late:isLate,
-    waiting:v=>v.status==='waiting', editing:v=>v.status==='editing', done:v=>v.status==='done'
+    waiting:v=>v.status==='waiting', new:v=>v.status==='new', editing:v=>v.status==='editing', done:v=>v.status==='done'
   }[filter];
   const more = {'':()=>true, prio:v=>v.prio>0, ad:v=>v.ad, shorts:v=>v.shorts, nocolor:v=>!v.colored, nothumb:v=>!v.thumbReady, mine:v=>v.createdBy===me}[mo];
   const vs = sorted(all.filter(v => pass(v) && more(v) && (!ty || v.category===ty) && (!q || v.title.toLowerCase().includes(q) || String(v.num)===q)));
@@ -663,7 +663,7 @@ function syncForm(){
   $('#drive-field').hidden = radio('source')!=='drive';
   $('#f-shcount').hidden = radio('shorts')!=='yes';
   $('#adnote-field').hidden = radio('ad')!=='yes';
-  $('#due-field').hidden = radio('prio')!=='2';
+  $('#due-field').hidden = radio('prio')!=='1';
 }
 let editingId = null, sourceTouched = false;
 vform.addEventListener('change', e => {
@@ -691,7 +691,7 @@ vform.addEventListener('submit', async e => {
     driveLinks: source==='drive' ? $('#f-drive').value.split('\n').map(cleanUrl).filter(Boolean) : [],
     shorts, shortsAuto: shorts && radio('shcount')==='auto', shortsCount: !shorts || radio('shcount')==='auto' ? 0 : +radio('shcount'),
     ad, adNote: ad ? $('#f-adnote').value.trim() : '',
-    due: radio('prio')==='2' ? $('#f-due').value : '', prio: +radio('prio'),
+    due: radio('prio')==='1' ? $('#f-due').value : '', prio: +radio('prio'),
     thumbIdea: $('#f-idea').value.trim(), notes: $('#f-notes').value.trim()
   };
   if(!data.title) return;
@@ -706,7 +706,7 @@ vform.addEventListener('submit', async e => {
     const num = Math.max(0, ...Object.values(db.videos).map(v=>v.num||0)) + 1;
     const v = {id:uid(), num, ...data, status:'new', colored:false, shortsDone:0, thumbLink:'', thumbReady:false, approvedN:0, messages:{}, versions:{}, createdBy:me, createdAt:Date.now(), updatedAt:Date.now()};
     await createVideo(v); openId = animId = v.id;
-    if(!['all','active'].includes(filter)) filter = 'active';
+    filter = 'all';
     await addEvent('created', `${USERS[me].name} أضاف مقطع: «${v.title}»`, v.id);
     toast('انضاف المقطع');
   }
@@ -806,7 +806,7 @@ tbl.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[
 tbl.addEventListener('change', async e => {
   const s = e.target.closest('select[data-act]'); if(!s) return;
   const v = db.videos[s.dataset.id]; s.blur();
-  if(s.dataset.act==='prio'){ await patchVideo(v.id, +s.value===2 ? {prio:2} : {prio:+s.value, due:''}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); if(+s.value===2) openLink('due', v.id); }
+  if(s.dataset.act==='prio'){ await patchVideo(v.id, +s.value===1 ? {prio:1} : {prio:0, due:''}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); if(+s.value===1) openLink('due', v.id); }
   else await setStatus(v, s.value);
 });
 tbl.addEventListener('submit', async e => {
