@@ -39,6 +39,10 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .mini:hover{color:var(--text);background:var(--deep)}
 .mini.danger:hover{color:var(--danger)}
 .mini.go{background:var(--accent);color:var(--deep);font-weight:600}
+.mini.blue{background:#6cb0f5;color:var(--deep);font-weight:600}
+.mini.purple{background:#b197fc;color:var(--deep);font-weight:600}
+.mini.blue:hover,.mini.purple:hover{filter:brightness(1.1);color:var(--deep)}
+.mini.blue:hover{background:#6cb0f5}.mini.purple:hover{background:#b197fc}
 .mini.go:hover{filter:brightness(1.1);color:var(--deep);background:var(--accent)}
 .main-btn{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--deep);border-radius:9px;padding:8px 16px;font-weight:600}
 .main-btn:hover{filter:brightness(1.1)}
@@ -578,7 +582,7 @@ function sorted(vs){
 }
 
 /* ===== الصف ===== */
-let stPick = {id:null, note:false};
+let stPick = {id:null, note:false}, shAsk = null;
 function stMenuHtml(v){
   return `<div class="stmenu"><div class="stopts">${btn('okdone',v.id,'تم','check','go')}${btn('stnote',v.id,'يوجد ملاحظات','msg', stPick.note?'on':'')}</div>`
     + (stPick.note ? `<form class="chat" data-id="${v.id}"><input type="text" id="stnote-input" placeholder="اكتب ملاحظاتك" aria-label="ملاحظاتك" maxlength="1000" autocomplete="off"><button type="submit" aria-label="إرسال">${ic('send',16)}</button></form>` : '')
@@ -610,8 +614,8 @@ function detailHtml(v){
   const canThumb = ed || isThumb();
   const thumb = `<div class="col">
     <span>${toggle(v.thumbReady,'تم','ناقص','ready',id,canThumb)}</span>
-    <span>${v.thumbLink ? link(v.thumbLink) : no('رابط الدرايف ما انضاف')} ${canThumb ? btn('thumb',id, v.thumbLink?'تغيير الرابط':'حط رابط الدرايف','image', v.thumbLink?'':'go') : ''}</span>
-    <span>${v.thumbIdea ? 'الفكرة: '+esc(v.thumbIdea) : (isThumb() ? no('ما فيه فكرة') : '')} ${isThumb() ? '' : btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة الثمنيل','pencil')}</span></div>`;
+    ${v.thumbLink || !v.thumbReady ? `<span>${v.thumbLink ? link(v.thumbLink) : no('رابط الدرايف ما انضاف')} ${canThumb ? btn('thumb',id, v.thumbLink?'تغيير الرابط':'حط رابط الدرايف','image', v.thumbLink?'':'go') : ''}</span>` : ''}
+    ${v.thumbIdea || !v.thumbReady ? `<span>${v.thumbIdea ? 'الفكرة: '+esc(v.thumbIdea) : ''} ${isThumb() || v.thumbReady ? '' : btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة الثمنيل','pencil')}</span>` : ''}</div>`;
   if(isThumb()) return `<div class="detail one${anim}"><div class="props">${pr('folder','مصدر المقطع',src)}${pr('image','الثمنيل',thumb)}</div></div>`;
 
   const sel = (act, opts, cur) => `<select data-act="${act}" data-id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${String(cur)===String(k)?'selected':''}>${l}</option>`).join('')}</select>`;
@@ -620,7 +624,7 @@ function detailHtml(v){
         ? `<button class="${i<(v.shortsDone||0)?'on':''}" data-act="shset" data-n="${i+1}" data-id="${id}" aria-label="شورت ${i+1}">${ic('check',13)}</button>`
         : `<i class="${i<(v.shortsDone||0)?'on':''}">${ic('check',13)}</i>`).join('')}</span><span class="no">جاهز ${v.shortsDone||0} من ${v.shortsCount}</span>`;
   const shOff = btn('shreq',id,'إلغاء الشورت','','',0);
-  const shorts = !v.shorts ? `${no('غير مطلوب')}<span class="ask">اطلب شورت:</span>${btn('shreq',id,'1','','',1)}${btn('shreq',id,'2','','',2)}${btn('shreq',id,'شوف المناسب','','','auto')}`
+  const shorts = !v.shorts ? no('غير مطلوب') + (shAsk===id ? `<span class="ask">كم شورت؟</span>${btn('shreq',id,'1','','',1)}${btn('shreq',id,'2','','',2)}${btn('shreq',id,'شوف المناسب','','','auto')}` : btn('shask',id,'اطلب شورت','phone','blue'))
     : v.shortsCount ? dots + (ed && v.shortsAuto ? btn('shcount',id,'غيّر العدد','pencil','',0) : '') + shOff
     : (ed ? `<span>كم شورت يطلع منه؟</span>${[1,2,3,4,5].map(n=>btn('shcount',id,n,'','',n)).join('')}` : no('مطلوب، والعدد يحدده جواد')) + shOff;
   const vs = vers(v), last = vs[vs.length-1];
@@ -637,7 +641,7 @@ function detailHtml(v){
       ${pr('folder','مصدر المقطع', src)}
       ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed) + (v.colored ? '' : v.colorReq ? `<span class="req">${ic('flag',13)}حمادة طالب تلوين</span>`+(me==='client' ? btn('colorreq',id,'إلغاء الطلب','') : '') : (me==='client' ? btn('colorreq',id,'اطلب تلوين','drop','go') : '')))}
       ${pr('phone','الشورت', shorts)}
-      ${pr('mega','الإعلان', v.ad ? `<span>فيه إعلان${v.adNote?' · '+esc(v.adNote):''}</span>${btn('ad',id,'تعديل','pencil')}${btn('adoff',id,'شيل الإعلان','')}` : no('ما فيه')+btn('ad',id,'أضف إعلان','plus'))}
+      ${pr('mega','الإعلان', v.ad ? `<span>فيه إعلان${v.adNote?' · '+esc(v.adNote):''}</span>${btn('ad',id,'تعديل','pencil')}${btn('adoff',id,'شيل الإعلان','')}` : no('ما فيه')+btn('ad',id,'أضف إعلان','mega','purple'))}
       ${pr('image','الثمنيل', thumb)}
       ${v.notes ? pr('note','ملاحظات', esc(v.notes)) : ''}
     </div>
@@ -861,7 +865,9 @@ tbl.addEventListener('click', async e => {
     else if(act==='dup') openForm(v, true);
     else if(act==='thumb'||act==='idea'||act==='ver'||act==='due'||act==='ad') openLink(act,id);
     else if(act==='adoff'){ await patchVideo(id,{ad:false, adNote:''}); await addEvent('edit', `${name} شال الإعلان من «${v.title}»`, id); }
+    else if(act==='shask'){ shAsk = id; render(); return; }
     else if(act==='shreq'){
+      shAsk = null;
       const n = b.dataset.n;
       if(n==='0'){ await patchVideo(id,{shorts:false, shortsAuto:false, shortsCount:0, shortsDone:0}); await addEvent('shorts', `${name} لغى الشورت من «${v.title}»`, id); }
       else{ const auto = n==='auto'; await patchVideo(id,{shorts:true, shortsAuto:auto, shortsCount:auto?0:+n, shortsDone:0}); await addEvent('shorts', `${name} طلب شورت للمقطع «${v.title}»: ${auto ? 'العدد يحدده جواد' : n}`, id); toast('انحفظ طلب الشورت'); }
