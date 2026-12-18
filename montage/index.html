@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>لوحة المقاطع</title>
+<meta name="claude:search" content="لوحة متابعة مقاطع الفيديو بين المونتير وصاحب القناة ومصمم الثمنيل. كل واحد يدخل بحسابه ورمزه، ويضيف المقاطع ويتابع حالتها ونسخها ورسائلها. جدول رمادي غامق بأعمدة تترتب بالضغط. Video production tracker, editing pipeline board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -345,6 +346,11 @@ const ic = (n, s=16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fil
 const avatar = u => `<span class="avatar" style="--c:${USERS[u]?.color||'#8b93a1'}">${esc((USERS[u]?.name||'؟')[0])}</span>`;
 
 /* ===== أدوات ===== */
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch{ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch{} },
+  del(k){ try{ localStorage.removeItem(k); }catch{} }
+};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -365,15 +371,54 @@ function normalize(raw){
   for(const v of Object.values(d.videos)){ v.driveLinks = v.driveLinks||[]; v.messages = v.messages||{}; v.versions = v.versions||{}; v.prio = v.prio ? 1 : 0; }
   return d;
 }
+/* ثلاث طرق حفظ: قاعدة صفحة Claude إن كانت الصفحة منشورة هناك، أو Firebase إن وُضع رابطه، أو هذا الجهاز فقط. */
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+let cloud = null, cloudReady = null, cloudState = '';
 function setNet(state){
   const el=$('#net'); if(!el) return;
-  const txt = !SYNC_URL ? 'محفوظ على هذا الجهاز فقط' : state==='on' ? 'متصل أونلاين' : 'لا يوجد اتصال';
-  el.className='ibtn net '+(state||''); el.title=txt; el.setAttribute('aria-label',txt);
-  el.innerHTML = ic(!SYNC_URL ? 'monitor' : state==='on' ? 'cloud' : 'cloudoff', 18);
+  const online = cloud || SYNC_URL;
+  const txt = cloud ? (cloudState==='ro' ? 'تشوف فقط، ما عندك صلاحية تعديل' : cloudState==='wait' ? 'جاري الاتصال' : cloudState==='off' ? 'انقطع الاتصال' : 'متصل أونلاين')
+    : SYNC_URL ? (state==='on' ? 'متصل أونلاين' : 'لا يوجد اتصال') : 'محفوظ على هذا الجهاز فقط';
+  const bad = cloud ? (cloudState==='off'||cloudState==='ro') : (SYNC_URL && state!=='on');
+  el.className='ibtn net '+(bad?'off':online?'on':''); el.title=txt; el.setAttribute('aria-label',txt);
+  el.innerHTML = ic(!online ? 'monitor' : bad ? 'cloudoff' : 'cloud', 18);
+}
+const plain = snap => JSON.parse(JSON.stringify(snap.data()||{}));
+function startCloud(){
+  if(cloudReady) return cloudReady;
+  cloudReady = (async () => {
+    let api = null;
+    try{ api = await Promise.race([window.claude.use('db'), new Promise(r=>setTimeout(()=>r(null), 20000))]); }catch{}
+    if(!api) return false;
+    cloud = api; cloudState = 'wait';
+    await new Promise(done => {
+      let got = {v:false, e:false};
+      const timer = setTimeout(() => { cloudState = 'off'; setNet(); done(); }, 10000);
+      const sub = (name, key) => cloud.collection(name).onSnapshot(snap => {
+        const o = {}; for(const d of snap.docs){ if(d.exists) o[d.id] = plain(d); }
+        db = normalize({...db, [key]:o});
+        if(!snap.metadata.fromCache){ got[key[0]] = true; if(cloudState!=='ro') cloudState = 'on'; }
+        if(got.v && got.e){ clearTimeout(timer); done(); }
+        setNet(); if(me && !document.querySelector('#table select:focus')) render();
+      }, () => { cloudState = 'off'; setNet(); clearTimeout(timer); done(); });
+      sub('videos','videos'); sub('events','events');
+    });
+    return true;
+  })();
+  return cloudReady;
+}
+async function cloudWrite(method, path, body){
+  const seg = path.split('/');
+  const ref = cloud.doc(seg[0]+'/'+seg[1]);
+  if(seg.length===4) return ref.update({[seg[2]]:{[seg[3]]:body}});
+  if(method==='PUT') return ref.set(body);
+  if(method==='PATCH') return ref.update(body);
+  if(method==='DELETE') return ref.delete();
 }
 async function pull(){
+  if(IN_CLAUDE && await startCloud()){ setNet(); return true; }
   if(!SYNC_URL){
-    try{ db = normalize(JSON.parse(localStorage.getItem(LS_KEY)||'null')); }catch{ db = normalize(null); }
+    try{ db = normalize(JSON.parse(ls.get(LS_KEY)||'null')); }catch{ db = normalize(null); }
     setNet(''); return true;
   }
   const seq = writeSeq;
@@ -387,7 +432,17 @@ async function pull(){
 }
 async function push(method, path, body){
   writeSeq++;
-  if(!SYNC_URL){ localStorage.setItem(LS_KEY, JSON.stringify(db)); return; }
+  if(cloud){
+    try{ await cloudWrite(method, path, body); }
+    catch(e){
+      if(e && e.code==='invalid_argument'){ cloudState='ro'; toast('ما انحفظ: حسابك في Claude ما عنده صلاحية تعديل على هذي الصفحة'); }
+      else if(e && e.code==='quota_exceeded') toast('ما انحفظ: مساحة البيانات امتلأت، احذف مقاطع قديمة');
+      else toast('ما انحفظ التغيير، تأكد من الاتصال وحاول مرة ثانية');
+      setNet();
+    }
+    return;
+  }
+  if(!SYNC_URL){ ls.set(LS_KEY, JSON.stringify(db)); return; }
   try{
     const r = await fetch(`${SYNC_URL}/board/${path}.json`,{method, body: body===undefined?undefined:JSON.stringify(body)});
     if(!r.ok) throw new Error(r.status);
@@ -399,7 +454,7 @@ function addEvent(type, text, videoId){
   db.events[e.id] = e;
   const all = Object.values(db.events).sort((a,b)=>a.at-b.at);
   const old = all.slice(0, Math.max(0, all.length-80));
-  for(const o of old){ delete db.events[o.id]; if(SYNC_URL) push('DELETE','events/'+o.id); }
+  for(const o of old){ delete db.events[o.id]; if(SYNC_URL || cloud) push('DELETE','events/'+o.id); }
   return push('PUT','events/'+e.id, e);
 }
 async function createVideo(v){ db.videos[v.id]=v; await push('PUT','videos/'+v.id, v); }
@@ -432,7 +487,7 @@ $('#pin').addEventListener('input', e => {
   if(v.length<4) return;
   if(v===USERS[picked].pin){
     loginBusy = true; pinState('ok', ic('checkc',18)+' صح، هلا '+esc(USERS[picked].name));
-    setTimeout(() => { loginBusy=false; localStorage.setItem(LS_USER,picked); enter(picked); }, 700);
+    setTimeout(() => { loginBusy=false; ls.set(LS_USER,picked); enter(picked); }, 700);
   }else{
     pinState('bad', ic('x',18)+' غلط، جرّب مرة ثانية');
     $('#pin-boxes').animate([{translate:'0'},{translate:'-8px'},{translate:'8px'},{translate:'-5px'},{translate:'0'}],{duration:320});
@@ -440,7 +495,7 @@ $('#pin').addEventListener('input', e => {
   }
 });
 function logout(){
-  localStorage.removeItem(LS_USER); me=null; picked=null; openId=null; $('#toast').hidden=true;
+  ls.del(LS_USER); me=null; picked=null; openId=null; $('#toast').hidden=true;
   document.documentElement.style.removeProperty('--accent');
   $('#app').hidden=true; $('#login').hidden=false; $('#pin-boxes').hidden=true; $('#pin-label').textContent=''; $('#pin').value=''; pinState(); renderLogin();
 }
@@ -460,6 +515,7 @@ async function enter(u){
 
 /* ===== حسابات ===== */
 const isThumb = () => me==='thumb';
+let delArm = {id:null, t:0};
 let openId = null, animId = null, logOpen = false, sort = {key:'num', dir:-1};
 const dfmt = new Intl.DateTimeFormat('ar-u-nu-latn',{day:'numeric',month:'short'});
 function ago(t){
@@ -569,7 +625,7 @@ function detailHtml(v){
       </div>
     </div>
     <details class="logbox" ${logOpen?'open':''}><summary>${ic('history',15)}السجل (${log.length})</summary>${log.map(e=>`<div class="log"><span>${esc(e.text)}</span><time>${when(e.at)}</time></div>`).join('')}</details>
-    <div class="foot">${btn('edit',id,'تعديل البيانات','pencil')}${btn('dup',id,'تكرار','copy')}${btn('del',id,'حذف','trash','danger')}<span class="by">أضافه ${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}</span></div>
+    <div class="foot">${btn('edit',id,'تعديل البيانات','pencil')}${btn('dup',id,'تكرار','copy')}${btn('del',id, delArm.id===id && Date.now()-delArm.t<6000 ? 'اضغط مرة ثانية لتأكيد الحذف' : 'حذف','trash','danger')}<span class="by">أضافه ${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}</span></div>
   </div>`;
 }
 
@@ -613,7 +669,7 @@ const visibleEvent = e => !isThumb() || ['created','thumb','idea'].includes(e.ty
 const seenKey = () => 'montage-seen-'+me;
 function myEvents(){ return Object.values(db.events).filter(e => e.by!==me && visibleEvent(e)).sort((a,b)=>b.at-a.at); }
 function renderBell(){
-  const seen = +localStorage.getItem(seenKey()) || 0;
+  const seen = +ls.get(seenKey()) || 0;
   const evs = myEvents(), unread = evs.filter(e=>e.at>seen).length;
   $('#bell').innerHTML = ic('bell',19) + (unread ? `<span class="badge">${unread}</span>` : '');
   $('#bell').setAttribute('aria-label', unread ? `الإشعارات، ${unread} جديد` : 'الإشعارات');
@@ -630,9 +686,9 @@ function renderNotif(seen){
 $('#bell').onclick = () => {
   const p = $('#notif'); $('#menu').hidden = true;
   if(!p.hidden){ p.hidden=true; return; }
-  const seen = +localStorage.getItem(seenKey()) || 0;
+  const seen = +ls.get(seenKey()) || 0;
   p.hidden=false; renderNotif(seen);
-  localStorage.setItem(seenKey(), Date.now()); $('#bell .badge')?.remove();
+  ls.set(seenKey(), Date.now()); $('#bell .badge')?.remove();
 };
 $('#notif').addEventListener('click', e => {
   const n = e.target.closest('[data-vid]'); if(!n) return;
@@ -642,7 +698,7 @@ $('#notif').addEventListener('click', e => {
 $('#me-btn').onclick = () => {
   const m = $('#menu'); $('#notif').hidden = true;
   if(!m.hidden){ m.hidden=true; return; }
-  const canAsk = 'Notification' in window && Notification.permission==='default';
+  const canAsk = !IN_CLAUDE && 'Notification' in window && Notification.permission==='default';
   m.innerHTML = `<div class="me">${avatar(me)}<div><b>${esc(USERS[me].name)}</b>${USERS[me].role?`<small>${esc(USERS[me].role)}</small>`:''}</div></div>`
     + (canAsk ? `<button id="ask-notif">${ic('bell',16)}فعّل تنبيهات المتصفح</button>` : '')
     + `<button id="logout">${ic('logout',16)}خروج</button>`;
@@ -650,7 +706,7 @@ $('#me-btn').onclick = () => {
 };
 $('#menu').addEventListener('click', e => {
   if(e.target.closest('#logout')){ $('#menu').hidden=true; logout(); }
-  else if(e.target.closest('#ask-notif')){ $('#menu').hidden=true; Notification.requestPermission().then(p => toast(p==='granted' ? 'تفعّلت التنبيهات' : 'ما تفعّلت التنبيهات')); }
+  else if(e.target.closest('#ask-notif')){ $('#menu').hidden=true; try{ Notification.requestPermission().then(p => toast(p==='granted' ? 'تفعّلت التنبيهات' : 'ما تفعّلت التنبيهات')); }catch{ toast('المتصفح ما يسمح بالتنبيهات هنا'); } }
 });
 document.addEventListener('click', e => { if(!e.target.closest('.pop,#bell,#me-btn')){ $('#notif').hidden=true; $('#menu').hidden=true; } });
 
@@ -791,7 +847,8 @@ tbl.addEventListener('click', async e => {
     }
     else if(act==='reject'){ $('#chat-input')?.focus(); toast('اكتب ملاحظاتك في الرسائل وأرسلها'); return; }
     else if(act==='del'){
-      if(!confirm(`حذف المقطع «${v.title}» نهائياً؟`)) return;
+      if(!(delArm.id===id && Date.now()-delArm.t<6000)){ delArm = {id, t:Date.now()}; render(); return; }
+      delArm = {id:null, t:0};
       delete db.videos[id]; openId=null; await push('DELETE','videos/'+id);
       await addEvent('deleted', `${name} حذف المقطع «${v.title}»`, id);
     }
@@ -826,7 +883,7 @@ document.addEventListener('click', e => { if(e.target.matches('[data-close]')) e
 
 /* ===== التحديث التلقائي ===== */
 async function refresh(){
-  if(!me) return;
+  if(!me || cloud) return;
   const before = JSON.stringify(db);
   await pull();
   if(JSON.stringify(db)!==before && !document.querySelector('#table select:focus')) render();
@@ -836,8 +893,13 @@ else window.addEventListener('storage', e => { if(e.key===LS_KEY) refresh(); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });
 
 renderLogin();
-const saved = localStorage.getItem(LS_USER);
-if(saved && USERS[saved]) enter(saved);
+function boot(d){
+  const u = (d && d.me) || ls.get(LS_USER);
+  if(u && USERS[u]) enter(u).then(() => { if(d && d.openId && db.videos[d.openId]){ openId = d.openId; filter = 'all'; render(); } });
+  else if(IN_CLAUDE) startCloud();
+}
+window.claude?.hot?.snapshot?.(() => ({me, openId}));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 </script>
 </body>
 </html>
