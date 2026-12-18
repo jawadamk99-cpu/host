@@ -593,7 +593,7 @@ function detailHtml(v){
   const thumb = `<div class="col">
     <span>${toggle(v.thumbReady,'جاهز','ناقص','ready',id,canThumb)}</span>
     <span>${v.thumbLink ? link(v.thumbLink) : no('الرابط ما انرفع')} ${canThumb ? btn('thumb',id, v.thumbLink?'تغيير':'رفع رابط','image') : ''}</span>
-    <span>${v.thumbIdea ? 'الفكرة: '+esc(v.thumbIdea) : no('ما فيه فكرة')} ${isThumb() ? '' : btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة','pencil')}</span></div>`;
+    <span>${v.thumbIdea ? 'الفكرة: '+esc(v.thumbIdea) : (isThumb() ? no('ما فيه فكرة') : '')} ${isThumb() ? '' : btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة الثمنيل','pencil')}</span></div>`;
   if(isThumb()) return `<div class="detail one${anim}"><div class="props">${pr('folder','مصدر المقطع',src)}${pr('image','الثمنيل',thumb)}</div></div>`;
 
   const sel = (act, opts, cur) => `<select data-act="${act}" data-id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${String(cur)===String(k)?'selected':''}>${l}</option>`).join('')}</select>`;
