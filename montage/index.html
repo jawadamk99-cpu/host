@@ -9,22 +9,22 @@
 <style>
 /* التخطيط: عمود واحد هادئ بأسلوب قواعد بيانات نوشن، صفوف بخصائص، رمادي محايد ولون حالة فقط */
 :root{
-  --bg:#f1f2f3; --surface:#ffffff; --sunken:#e9ebed; --line:#dcdfe3;
-  --text:#22262a; --muted:#6c737b; --strong:#2d3238; --on-strong:#ffffff;
-  --done:#2c7a4f; --done-bg:#e2f1e8; --wait:#96610a; --wait-bg:#f8eed6;
-  --edit:#33618f; --edit-bg:#e1ebf5; --new:#5d646c; --new-bg:#e6e8ea;
-  --danger:#a83a32;
+  --bg:#f4f4f2; --surface:#ffffff; --sunken:rgba(55,53,47,.06); --line:rgba(55,53,47,.14);
+  --text:#37352f; --muted:rgba(55,53,47,.62); --strong:#37352f; --on-strong:#ffffff;
+  --done:#5f9b76; --done-bg:#dbeddb; --wait:#cb912f; --wait-bg:#f9e4bc;
+  --edit:#3f7fa8; --edit-bg:#d3e5ef; --new:#91918e; --new-bg:#e3e2e0;
+  --danger:#b3423a; --shadow:0 0 0 1px rgba(15,15,15,.05),0 8px 28px rgba(15,15,15,.14);
   --font:'IBM Plex Sans Arabic',system-ui,'Segoe UI',Tahoma,sans-serif;
-  --r:8px;
+  --r:6px;
 }
 @media (prefers-color-scheme:dark){
   :root{
     color-scheme:dark;
-    --bg:#191b1d; --surface:#222528; --sunken:#2b2e32; --line:#363a3f;
-    --text:#e4e6e8; --muted:#969da5; --strong:#dfe2e5; --on-strong:#1b1d1f;
-    --done:#6cc493; --done-bg:#1f3a2b; --wait:#e0b050; --wait-bg:#3d3219;
-    --edit:#8db8e2; --edit-bg:#1f3042; --new:#a9b0b7; --new-bg:#303438;
-    --danger:#e08078;
+    --bg:#191919; --surface:#202020; --sunken:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
+    --text:#e6e6e4; --muted:rgba(255,255,255,.52); --strong:#e6e6e4; --on-strong:#191919;
+    --done:#6fb58a; --done-bg:#2b593f; --wait:#d9a544; --wait-bg:#6b4d1f;
+    --edit:#7fb2d6; --edit-bg:#28456c; --new:#9b9b9b; --new-bg:#4a4a4a;
+    --danger:#e08078; --shadow:0 0 0 1px rgba(255,255,255,.08),0 8px 28px rgba(0,0,0,.5);
   }
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -43,6 +43,7 @@ a{color:var(--edit)}
 .btn.ghost{border-color:transparent;background:none;color:var(--muted);padding:4px 8px}
 .btn.ghost:hover{background:var(--sunken);color:var(--text)}
 .btn.danger:hover{color:var(--danger)}
+.n-item[data-vid]{cursor:pointer}
 
 /* الدخول */
 #login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 16px}
@@ -85,32 +86,49 @@ a{color:var(--edit)}
 .tab span{font-size:12px;opacity:.75;margin-inline-start:4px;font-variant-numeric:tabular-nums}
 #search{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:6px 12px;width:170px;font-size:14px}
 
-/* الصفوف */
-#list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
-.row{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;border-inline-start:3px solid transparent}
+/* القائمة: مجموعات حسب الحالة وصفوف من سطر واحد */
+#list{display:flex;flex-direction:column;gap:18px}
+.group{display:flex;flex-direction:column}
+.g-head{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 2px 8px;text-align:start;font-size:13px;color:var(--muted)}
+.g-head .caret{display:inline-block;width:12px;font-size:10px}
+.g-head.closed .caret{transform:rotate(90deg)}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;min-height:42px;flex-wrap:wrap}
 .row:last-child{border-bottom:0}
-.row.st-done{border-inline-start-color:var(--done)}
-.row.st-waiting{border-inline-start-color:var(--wait)}
-.row.st-editing{border-inline-start-color:var(--edit)}
-.row-head{display:flex;gap:10px;align-items:flex-start}
-.row-head h3{font-size:16px;font-weight:600;flex:1;overflow-wrap:anywhere}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:12.5px;padding:1px 9px;border-radius:5px;background:var(--sunken);color:var(--text);white-space:nowrap}
-.chip.s-done{background:var(--done-bg);color:var(--done)}
-.chip.s-waiting{background:var(--wait-bg);color:var(--wait)}
-.chip.s-editing{background:var(--edit-bg);color:var(--edit)}
-.chip.s-new{background:var(--new-bg);color:var(--new)}
-.chip.ad{background:var(--wait-bg);color:var(--wait)}
-.prop{display:grid;grid-template-columns:104px 1fr;gap:8px;font-size:14px;align-items:baseline}
+.row:hover,.row.open{background:var(--sunken)}
+.r-title{font-weight:500;flex:1 1 200px;overflow-wrap:anywhere}
+.r-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.r-meta b{font-weight:500;color:var(--text)}
+.chip{font-size:12.5px;padding:1px 8px;border-radius:4px;background:var(--new-bg);color:var(--text);white-space:nowrap}
+.chip.ad{background:var(--wait-bg)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:1px 9px 1px 8px;border-radius:999px;color:var(--text);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%}
+.s-new{background:var(--new-bg)} .s-new i{background:var(--new)}
+.s-editing{background:var(--edit-bg)} .s-editing i{background:var(--edit)}
+.s-waiting{background:var(--wait-bg)} .s-waiting i{background:var(--wait)}
+.s-done{background:var(--done-bg)} .s-done i{background:var(--done)}
+.empty{padding:48px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+
+/* اللوحة الجانبية */
+#peek{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(460px,100vw);background:var(--surface);box-shadow:var(--shadow);z-index:8;display:flex;flex-direction:column}
+.peek-bar{display:flex;gap:4px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.peek-bar .sp{flex:1}
+#peek-body{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+#peek-body h2{font-size:20px;font-weight:700;overflow-wrap:anywhere;margin-bottom:4px;text-wrap:balance}
+.prop{display:grid;grid-template-columns:108px 1fr;gap:8px;font-size:14px;align-items:baseline}
 .prop>span:first-child{color:var(--muted);font-size:13px}
-.prop .val{overflow-wrap:anywhere;white-space:pre-wrap}
+.prop .val{overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
 .prop .none{color:var(--muted)}
+.prop select{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:3px 8px;font-size:13.5px}
 .links{display:flex;flex-direction:column;gap:2px}
-.links a{direction:ltr;text-align:end;unicode-bidi:plaintext}
-.row-foot{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:2px}
-.row-foot .by{color:var(--muted);font-size:12.5px;flex:1;min-width:140px}
-.row-foot select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 8px;font-size:13.5px}
-.empty{padding:48px 16px;text-align:center;color:var(--muted)}
+.links a,.val>a{direction:ltr;unicode-bidi:plaintext}
+.sec{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+#chat-thread{display:flex;flex-direction:column;gap:8px}
+.msg{background:var(--sunken);border-radius:10px;padding:7px 12px;max-width:88%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}
+.msg.me{align-self:flex-end;background:var(--edit-bg)}
+.msg small{display:block;color:var(--muted);font-size:11.5px}
+#chat-form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+#chat-form input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:8px 12px;min-width:0}
 
 /* النوافذ */
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px);margin:auto;padding:0}
@@ -129,15 +147,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .seg input:focus-visible+label{outline:2px solid var(--edit);outline-offset:2px}
 .inline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-start}
-#chat-thread{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;min-height:80px}
-.msg{background:var(--sunken);border-radius:var(--r);padding:8px 12px;max-width:88%;align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}
-.msg.me{align-self:flex-end;background:var(--edit-bg)}
-.msg small{display:block;color:var(--muted);font-size:11.5px}
-#chat-form{display:flex;gap:8px}
-#chat-form input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:8px 12px;min-width:0}
 #toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100vw - 32px);background:var(--strong);color:var(--on-strong);padding:8px 16px;border-radius:var(--r);font-size:14px;z-index:20}
+@media (min-width:900px){body.peek #app{margin-inline:auto 460px}}
 @media (max-width:520px){
   .prop{grid-template-columns:1fr;gap:0}
+  .r-title{flex-basis:100%}
   #search{width:100%}
   .who{display:none}
 }
@@ -177,6 +191,14 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
   </div>
 
   <main id="list"></main>
+  <aside id="peek" hidden aria-label="تفاصيل المقطع">
+    <div class="peek-bar" id="peek-bar"></div>
+    <div id="peek-body"></div>
+    <form id="chat-form">
+      <input id="chat-input" type="text" placeholder="اكتب رسالة" aria-label="رسالة" maxlength="1000" autocomplete="off">
+      <button class="btn primary" type="submit">إرسال</button>
+    </form>
+  </aside>
 </div>
 
 <dialog id="dlg-video">
@@ -247,18 +269,6 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
       <button class="btn" type="button" data-close>إلغاء</button>
     </div>
   </form>
-</dialog>
-
-<dialog id="dlg-chat">
-  <div class="dlg">
-    <h2 id="chat-title"></h2>
-    <div id="chat-thread"></div>
-    <form id="chat-form">
-      <input id="chat-input" type="text" placeholder="اكتب رسالة" aria-label="رسالة" maxlength="1000" autocomplete="off">
-      <button class="btn primary" type="submit">إرسال</button>
-    </form>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>إغلاق</button></div>
-  </div>
 </dialog>
 
 <div id="toast" hidden role="status"></div>
@@ -357,10 +367,10 @@ $('#pin').addEventListener('input', e => {
   if(v===USERS[picked].pin){ localStorage.setItem(LS_USER,picked); enter(picked); }
   else { $('#pin-err').textContent='الرمز غير صحيح'; e.target.value=''; }
 });
-$('#logout').onclick = () => { localStorage.removeItem(LS_USER); me=null; picked=null; $('#app').hidden=true; $('#login').hidden=false; $('#pin-area').hidden=true; renderLogin(); };
+$('#logout').onclick = () => { localStorage.removeItem(LS_USER); me=null; peekId=null; $('#peek').hidden=true; document.body.classList.remove('peek'); picked=null; $('#app').hidden=true; $('#login').hidden=false; $('#pin-area').hidden=true; renderLogin(); };
 
 async function enter(u){
-  me = u; filter='all';
+  me = u; filter='all'; peekId=null;
   $('#login').hidden=true; $('#app').hidden=false;
   $('#who').textContent = USERS[u].name+' · '+USERS[u].role;
   $('#new-video').hidden = (u==='thumb');
@@ -369,68 +379,97 @@ async function enter(u){
 
 /* ===== العرض ===== */
 const isThumb = () => me==='thumb';
-function tabsFor(){
-  const vs = Object.values(db.videos);
-  if(isThumb()) return [
-    ['all','الكل',vs.length],
-    ['nothumb','بدون ثمنيل',vs.filter(v=>!v.thumbLink).length],
-    ['hasthumb','تم رفع الثمنيل',vs.filter(v=>v.thumbLink).length]];
-  return [['all','الكل',vs.length], ...Object.entries(STATUS).map(([k,l])=>[k,l,vs.filter(v=>v.status===k).length])];
+const GROUP_ORDER = ['waiting','editing','new','done'];
+const closedGroups = new Set();
+let peekId = null;
+const statusLabel = k => (k==='waiting' && me==='client') ? '⏳ بانتظار ردّك' : STATUS[k];
+const pill = k => `<span class="pill s-${k}"><i></i>${statusLabel(k)}</span>`;
+function waitedText(v){
+  if(v.status!=='waiting' || !v.waitingSince) return '';
+  const d = Math.floor((Date.now()-v.waitingSince)/864e5);
+  return d<1 ? 'منذ اليوم' : d===1 ? 'منذ يوم' : d===2 ? 'منذ يومين' : `منذ ${d} أيام`;
 }
-function prop(label, html){ return `<div class="prop"><span>${label}</span><div class="val">${html}</div></div>`; }
 function rowHtml(v){
-  const links = v.driveLinks.length ? `<div class="links">${v.driveLinks.map(linkHtml).join('')}</div>` : '';
-  const srcHtml = v.source==='falcon' ? 'من سيرفر فالكون' : (links || '<span class="none">رابط درايف لم يُضف بعد</span>');
-  const thumbHtml = (v.thumbLink ? linkHtml(v.thumbLink) : '<span class="none">لم يُرفع بعد</span>') +
-    ((me==='editor'||isThumb()) ? ` <button class="btn ghost" data-act="thumb" data-id="${v.id}">${v.thumbLink?'تغيير':'إضافة رابط'}</button>` : '');
-  const ideaHtml = (v.thumbIdea ? esc(v.thumbIdea) : '<span class="none">لا توجد</span>') +
-    (!isThumb() ? ` <button class="btn ghost" data-act="idea" data-id="${v.id}">${v.thumbIdea?'تعديل':'كتابة فكرة'}</button>` : '');
-  const by = `<span class="by">أضافه ${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}</span>`;
-
-  if(isThumb()) return `<article class="row">
-    <div class="row-head"><h3>${esc(v.title)}</h3><span class="chip">${esc(v.category)}</span></div>
-    ${prop('المواد', srcHtml)}${prop('فكرة الثمنيل', ideaHtml)}${prop('رابط الثمنيل', thumbHtml)}
-    <div class="row-foot">${by}</div></article>`;
-
-  const chips = [`<span class="chip">${esc(v.category)}</span>`,
-    v.shorts ? `<span class="chip">شورت × ${v.shortsCount}</span>` : '',
-    v.ad ? `<span class="chip ad">فيه إعلان</span>` : ''].join('');
-  const nMsg = Object.keys(v.messages).length;
-  const statusCtl = me==='editor'
-    ? `<select data-act="status" data-id="${v.id}" aria-label="حالة المقطع">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${v.status===k?'selected':''}>${l}</option>`).join('')}</select>` : '';
-  const finalHtml = (v.finalLink ? linkHtml(v.finalLink) : '<span class="none">لم يُرفع بعد</span>') +
-    (me==='editor' ? ` <button class="btn ghost" data-act="final" data-id="${v.id}">${v.finalLink?'تغيير':'إضافة رابط'}</button>` : '');
-  return `<article class="row st-${v.status}">
-    <div class="row-head"><h3>${esc(v.title)}</h3><span class="chip s-${v.status}">${STATUS[v.status]}</span></div>
-    <div class="chips">${chips}</div>
-    ${prop('المواد', srcHtml)}
-    ${v.ad && v.adNote ? prop('الإعلان', esc(v.adNote)) : ''}
-    ${v.notes ? prop('ملاحظات', esc(v.notes)) : ''}
-    ${prop('فكرة الثمنيل', ideaHtml)}
-    ${prop('رابط الثمنيل', thumbHtml)}
-    ${prop('المقطع النهائي', finalHtml)}
-    <div class="row-foot">${by}${statusCtl}
-      <button class="btn ghost" data-act="chat" data-id="${v.id}">الرسائل${nMsg?` (${nMsg})`:''}</button>
-      <button class="btn ghost" data-act="edit" data-id="${v.id}">تعديل</button>
-      <button class="btn ghost danger" data-act="del" data-id="${v.id}">حذف</button>
-    </div></article>`;
+  const open = v.id===peekId ? ' open' : '';
+  if(isThumb()) return `<div class="row${open}" data-open="${v.id}" tabindex="0" role="button">
+    <span class="r-title">${esc(v.title)}</span>
+    <span class="r-meta"><span class="chip">${esc(v.category)}</span>${v.thumbIdea?'<span>فيه فكرة</span>':''}</span>
+    <span class="pill ${v.thumbLink?'s-done':'s-new'}"><i></i>${v.thumbLink?'تم رفع الثمنيل':'بدون ثمنيل'}</span></div>`;
+  const n = Object.keys(v.messages).length, w = waitedText(v);
+  const meta = [`<span class="chip">${esc(v.category)}</span>`,
+    v.ad ? '<span class="chip ad">إعلان</span>' : '',
+    v.shorts ? `<span>شورت <b>×${v.shortsCount}</b></span>` : '',
+    v.thumbLink ? '<span>ثمنيل ✓</span>' : '',
+    n ? `<span>رسائل <b>${n}</b></span>` : '',
+    w ? `<span>${w}</span>` : ''].join('');
+  return `<div class="row${open}" data-open="${v.id}" tabindex="0" role="button">
+    <span class="r-title">${esc(v.title)}</span><span class="r-meta">${meta}</span>${pill(v.status)}</div>`;
 }
 function render(){
   if(!me) return;
-  $('#tabs').innerHTML = tabsFor().map(([k,l,n]) => `<button class="tab ${filter===k?'active':''}" data-tab="${k}">${l}<span>${n}</span></button>`).join('');
+  const all = Object.values(db.videos).sort((a,b)=>b.createdAt-a.createdAt);
   const q = $('#search').value.trim().toLowerCase();
-  let vs = Object.values(db.videos).sort((a,b)=>b.createdAt-a.createdAt);
-  if(filter==='nothumb') vs = vs.filter(v=>!v.thumbLink);
-  else if(filter==='hasthumb') vs = vs.filter(v=>v.thumbLink);
-  else if(filter!=='all') vs = vs.filter(v=>v.status===filter);
-  if(q) vs = vs.filter(v=>v.title.toLowerCase().includes(q));
-  $('#list').innerHTML = vs.length ? vs.map(rowHtml).join('')
-    : `<div class="empty">${Object.keys(db.videos).length ? 'لا توجد مقاطع بهذا التصنيف' : (isThumb() ? 'لا توجد مقاطع حتى الآن' : 'لا توجد مقاطع حتى الآن. اضغط «إنشاء مقطع» لإضافة أول مقطع.')}</div>`;
-  renderBell();
-  if($('#dlg-chat').open) renderThread();
+  const vs = q ? all.filter(v=>v.title.toLowerCase().includes(q)) : all;
+  const emptyMsg = all.length ? 'لا توجد مقاطع مطابقة' : (isThumb() ? 'لا توجد مقاطع حتى الآن' : 'لا توجد مقاطع حتى الآن. اضغط «إنشاء مقطع» لإضافة أول مقطع.');
+  if(isThumb()){
+    const tabs = [['all','الكل',all.length],['nothumb','بدون ثمنيل',all.filter(v=>!v.thumbLink).length],['hasthumb','تم رفع الثمنيل',all.filter(v=>v.thumbLink).length]];
+    $('#tabs').innerHTML = tabs.map(([k,l,n]) => `<button class="tab ${filter===k?'active':''}" data-tab="${k}">${l}<span>${n}</span></button>`).join('');
+    const f = filter==='nothumb' ? vs.filter(v=>!v.thumbLink) : filter==='hasthumb' ? vs.filter(v=>v.thumbLink) : vs;
+    $('#list').innerHTML = f.length ? `<div class="rows">${f.map(rowHtml).join('')}</div>` : `<div class="empty">${emptyMsg}</div>`;
+  }else{
+    $('#tabs').innerHTML = `<span class="who">${all.length} مقطع · ${all.filter(v=>v.status!=='done').length} غير مكتمل</span>`;
+    $('#list').innerHTML = vs.length ? GROUP_ORDER.map(k => {
+      const g = vs.filter(v=>v.status===k); if(!g.length) return '';
+      const closed = closedGroups.has(k);
+      return `<section class="group"><button class="g-head ${closed?'closed':''}" data-group="${k}" aria-expanded="${!closed}"><span class="caret">▾</span>${pill(k)}<span>${g.length}</span></button>
+        ${closed ? '' : `<div class="rows">${g.map(rowHtml).join('')}</div>`}</section>`;
+    }).join('') : `<div class="empty">${emptyMsg}</div>`;
+  }
+  renderBell(); renderPeek();
 }
 $('#tabs').addEventListener('click', e => { const b=e.target.closest('[data-tab]'); if(b){ filter=b.dataset.tab; render(); } });
 $('#search').addEventListener('input', render);
+
+/* ===== اللوحة الجانبية ===== */
+function prop(label, html){ return `<div class="prop"><span>${label}</span><div class="val">${html}</div></div>`; }
+const none = t => `<span class="none">${t}</span>`;
+const act = (a,id,label) => ` <button class="btn ghost" data-act="${a}" data-id="${id}">${label}</button>`;
+function renderPeek(){
+  const v = peekId && db.videos[peekId], el = $('#peek');
+  document.body.classList.toggle('peek', !!v);
+  if(!v){ peekId=null; el.hidden=true; return; }
+  el.hidden=false; $('#chat-form').hidden = isThumb();
+  $('#peek-bar').innerHTML = `<button class="btn ghost" data-peek-close>✕ إغلاق</button><span class="sp"></span>` +
+    (isThumb() ? '' : act('edit',v.id,'تعديل') + `<button class="btn ghost danger" data-act="del" data-id="${v.id}">حذف</button>`);
+  const src = v.source==='falcon' ? 'من سيرفر فالكون' : (v.driveLinks.length ? `<div class="links">${v.driveLinks.map(linkHtml).join('')}</div>` : none('رابط درايف لم يُضف بعد'));
+  const idea = (v.thumbIdea ? esc(v.thumbIdea) : none('لا توجد')) + (isThumb() ? '' : act('idea',v.id, v.thumbIdea?'تعديل':'كتابة فكرة'));
+  const thumb = (v.thumbLink ? linkHtml(v.thumbLink) : none('لم يُرفع بعد')) + ((me==='editor'||isThumb()) ? act('thumb',v.id, v.thumbLink?'تغيير':'إضافة رابط') : '');
+  const added = prop('أضافه', `${esc(USERS[v.createdBy]?.name||'')} · ${when(v.createdAt)}`);
+  let h = `<h2>${esc(v.title)}</h2>`;
+  if(isThumb()){
+    h += prop('النوع', `<span class="chip">${esc(v.category)}</span>`) + prop('المواد', src) + prop('فكرة الثمنيل', idea) + prop('رابط الثمنيل', thumb) + added;
+  }else{
+    const st = me==='editor'
+      ? `<select data-act="status" data-id="${v.id}" aria-label="حالة المقطع">${Object.entries(STATUS).map(([k,l])=>`<option value="${k}" ${v.status===k?'selected':''}>${l}</option>`).join('')}</select>`
+      : pill(v.status);
+    const fin = (v.finalLink ? linkHtml(v.finalLink) : none('لم يُرفع بعد')) + (me==='editor' ? act('final',v.id, v.finalLink?'تغيير':'إضافة رابط') : '');
+    const ms = Object.values(v.messages).sort((a,b)=>a.at-b.at);
+    h += prop('الحالة', st + (waitedText(v) ? ` <span class="none">${waitedText(v)}</span>` : ''))
+      + prop('النوع', `<span class="chip">${esc(v.category)}</span>`)
+      + prop('المواد', src)
+      + prop('شورت', v.shorts ? `مطلوب × ${v.shortsCount}` : 'غير مطلوب')
+      + prop('إعلان', v.ad ? `<span class="chip ad">فيه إعلان</span>${v.adNote ? ' '+esc(v.adNote) : ''}` : 'لا')
+      + prop('ملاحظات', v.notes ? esc(v.notes) : none('لا توجد'))
+      + prop('فكرة الثمنيل', idea) + prop('رابط الثمنيل', thumb) + prop('المقطع النهائي', fin) + added
+      + `<div class="sec">الرسائل</div><div id="chat-thread">${ms.length ? ms.map(m=>`<div class="msg ${m.by===me?'me':''}"><small>${esc(USERS[m.by]?.name||'')} · ${when(m.at)}</small>${esc(m.text)}</div>`).join('') : none('لا توجد رسائل على هذا المقطع')}</div>`;
+  }
+  const body = $('#peek-body'), atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 40, top = body.scrollTop;
+  body.innerHTML = h;
+  body.scrollTop = (body.dataset.vid===v.id && !atBottom) ? top : (body.dataset.vid===v.id ? body.scrollHeight : 0);
+  body.dataset.vid = v.id;
+}
+function openPeek(id){ if(!db.videos[id]) return; peekId=id; render(); }
+function closePeek(){ peekId=null; render(); }
 
 /* ===== الإشعارات ===== */
 const visibleEvent = e => !isThumb() || e.type==='created' || e.type==='thumb' || e.type==='idea';
@@ -450,7 +489,7 @@ function renderNotif(seen){
   const evs = myEvents().slice(0,30);
   const canAsk = 'Notification' in window && Notification.permission==='default';
   $('#notif').innerHTML = `<h2>الإشعارات ${canAsk?'<button class="btn ghost" id="ask-notif">تفعيل تنبيهات المتصفح</button>':''}</h2>` +
-    (evs.length ? evs.map(e=>`<div class="n-item ${e.at>seen?'unread':''}">${esc(e.text)}<time>${when(e.at)}</time></div>`).join('') : '<div class="n-empty">لا توجد إشعارات</div>');
+    (evs.length ? evs.map(e=>`<div class="n-item ${e.at>seen?'unread':''}" ${db.videos[e.videoId]?`data-vid="${e.videoId}"`:''}>${esc(e.text)}<time>${when(e.at)}</time></div>`).join('') : '<div class="n-empty">لا توجد إشعارات</div>');
 }
 $('#bell').onclick = () => {
   const p = $('#notif');
@@ -459,7 +498,7 @@ $('#bell').onclick = () => {
   p.hidden=false; renderNotif(seen);
   localStorage.setItem(seenKey(), Date.now()); $('#bell-count').hidden=true;
 };
-$('#notif').addEventListener('click', e => { if(e.target.id==='ask-notif') Notification.requestPermission().then(()=>renderNotif(Date.now())); });
+$('#notif').addEventListener('click', e => { const n=e.target.closest('[data-vid]'); if(n){ $('#notif').hidden=true; openPeek(n.dataset.vid); return; } if(e.target.id==='ask-notif') Notification.requestPermission().then(()=>renderNotif(Date.now())); });
 document.addEventListener('click', e => { if(!e.target.closest('#notif,#bell')) $('#notif').hidden=true; });
 
 /* ===== نموذج المقطع ===== */
@@ -511,7 +550,7 @@ vform.addEventListener('submit', async e => {
     await addEvent('edit', `${USERS[me].name} عدّل بيانات «${data.title}»`, editingId);
   }else{
     const v = {id:uid(), ...data, status:'new', thumbLink:'', finalLink:'', messages:{}, createdBy:me, createdAt:Date.now(), updatedAt:Date.now()};
-    await createVideo(v);
+    await createVideo(v); peekId=v.id;
     await addEvent('created', `${USERS[me].name} أضاف مقطعاً جديداً: «${v.title}»`, v.id);
   }
   render();
@@ -542,43 +581,46 @@ $('#lform').addEventListener('submit', async e => {
 });
 
 /* ===== الرسائل ===== */
-let chatId = null;
-function renderThread(){
-  const v = db.videos[chatId]; if(!v){ $('#dlg-chat').close(); return; }
-  const ms = Object.values(v.messages).sort((a,b)=>a.at-b.at);
-  const el = $('#chat-thread');
-  el.innerHTML = ms.length ? ms.map(m=>`<div class="msg ${m.by===me?'me':''}"><small>${esc(USERS[m.by]?.name||'')} · ${when(m.at)}</small>${esc(m.text)}</div>`).join('') : '<div class="n-empty">لا توجد رسائل على هذا المقطع</div>';
-  el.scrollTop = el.scrollHeight;
-}
 $('#chat-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const text = $('#chat-input').value.trim(); if(!text) return;
-  const m = {id:uid(), by:me, text, at:Date.now()}, v = db.videos[chatId];
-  v.messages[m.id] = m; $('#chat-input').value=''; renderThread();
-  await push('PUT', `videos/${chatId}/messages/${m.id}`, m);
-  await addEvent('msg', `${USERS[me].name} كتب رسالة على «${v.title}»`, chatId);
+  const text = $('#chat-input').value.trim(), v = db.videos[peekId]; if(!text || !v) return;
+  const m = {id:uid(), by:me, text, at:Date.now()}, id = v.id;
+  v.messages[m.id] = m; $('#chat-input').value=''; render();
+  $('#peek-body').scrollTop = $('#peek-body').scrollHeight;
+  await push('PUT', `videos/${id}/messages/${m.id}`, m);
+  if(me==='client' && v.status==='waiting'){
+    await patchVideo(id, {status:'editing', waitingSince:0});
+    await addEvent('msg', `حمادة ردّ على «${v.title}»، ورجع المقطع إلى «${STATUS.editing}»`, id);
+  }else await addEvent('msg', `${USERS[me].name} كتب رسالة على «${v.title}»`, id);
   render();
 });
 
-/* ===== أزرار الصفوف ===== */
-$('#list').addEventListener('click', async e => {
+/* ===== الأزرار ===== */
+$('#list').addEventListener('click', e => {
+  const g = e.target.closest('[data-group]');
+  if(g){ const k=g.dataset.group; closedGroups.has(k) ? closedGroups.delete(k) : closedGroups.add(k); render(); return; }
+  const r = e.target.closest('[data-open]'); if(r) openPeek(r.dataset.open);
+});
+$('#list').addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-open]')) openPeek(e.target.dataset.open); });
+$('#peek').addEventListener('click', async e => {
+  if(e.target.closest('[data-peek-close]')) return closePeek();
   const b = e.target.closest('button[data-act]'); if(!b) return;
   const {act,id} = b.dataset, v = db.videos[id]; if(!v) return;
   if(act==='edit') openForm(v);
   else if(act==='thumb'||act==='final'||act==='idea') openLink(act,id);
-  else if(act==='chat'){ chatId=id; $('#chat-title').textContent='رسائل · '+v.title; renderThread(); $('#dlg-chat').showModal(); $('#chat-input').focus(); }
   else if(act==='del'){
     if(!confirm(`حذف المقطع «${v.title}» نهائياً؟`)) return;
-    delete db.videos[id]; await push('DELETE','videos/'+id);
+    delete db.videos[id]; peekId=null; await push('DELETE','videos/'+id);
     await addEvent('deleted', `${USERS[me].name} حذف المقطع «${v.title}»`, id); render();
   }
 });
-$('#list').addEventListener('change', async e => {
+$('#peek').addEventListener('change', async e => {
   const s = e.target.closest('select[data-act=status]'); if(!s) return;
   const v = db.videos[s.dataset.id];
-  await patchVideo(v.id, {status:s.value});
+  await patchVideo(v.id, {status:s.value, waitingSince: s.value==='waiting' ? Date.now() : 0});
   await addEvent('status', `«${v.title}»: ${STATUS[s.value]}`, v.id); render();
 });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && peekId && !document.querySelector('dialog[open]')) closePeek(); });
 document.addEventListener('click', e => { if(e.target.matches('[data-close]')) e.target.closest('dialog').close(); });
 
 /* ===== التحديث التلقائي ===== */
@@ -586,7 +628,7 @@ async function refresh(){
   if(!me) return;
   const before = JSON.stringify(db);
   await pull();
-  if(JSON.stringify(db)!==before && !document.querySelector('#list select:focus')) render();
+  if(JSON.stringify(db)!==before && !document.querySelector('#peek select:focus')) render();
 }
 if(SYNC_URL) setInterval(()=>{ if(!document.hidden) refresh(); }, 6000);
 else window.addEventListener('storage', e => { if(e.key===LS_KEY) refresh(); });
