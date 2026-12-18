@@ -175,8 +175,6 @@ button.check:hover{filter:brightness(1.2)}
 .stopts .mini.on{color:var(--text);outline:1.5px solid var(--accent)}
 .stopts .mini{font-size:13.5px;padding:7px 14px}
 .req{display:inline-flex;align-items:center;gap:5px;color:var(--st-waiting,#f0b354);font-size:13px}
-.thumb-img{display:block;width:min(260px,100%)}
-.thumb-img img{display:block;width:100%;border-radius:10px}
 .chat{display:flex;gap:6px;margin-top:10px}
 .chat input{flex:1;min-width:0;background:var(--panel)}
 .chat button{width:38px;border-radius:8px;background:var(--accent);color:var(--deep);display:grid;place-items:center}
@@ -228,7 +226,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 </head>
 <body>
 
-<input type="file" id="thumb-file" accept="image/*" hidden>
 <section id="login">
   <img class="login-logo" src="data:image/webp;base64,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" alt="">
   <h1><small>اختر حسابك</small></h1>
@@ -599,35 +596,6 @@ const pr = (icon, label, html) => `<div class="pr">${ic(icon,16)}<span>${label}<
 const no = t => `<span class="no">${t}</span>`;
 const btn = (a,id,label,icon,cls='',n='') => `<button class="mini ${cls}" data-act="${a}" data-id="${id}" ${n!==''?`data-n="${n}"`:''}>${icon?ic(icon,13):''}${label}</button>`;
 const link = u => `<span><a class="ltr" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,'').slice(0,46))}</a> <button class="mini" data-copy="${esc(u)}" aria-label="نسخ الرابط">${ic('copy',13)}</button></span>`;
-const okImg = u => typeof u==='string' && /^(\/_blob\/|https:\/\/|data:image\/)/.test(u);
-let upId = null, assetsApi;
-function shrink(file){
-  return new Promise((res,rej) => { const im = new Image(), u = URL.createObjectURL(file);
-    im.onload = () => { const k = Math.min(1, 1600/Math.max(im.width, im.height)), c = document.createElement('canvas');
-      c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u);
-      c.toBlob(b => b ? res({blob:b, canvas:c}) : rej(new Error('blob')), 'image/jpeg', .86); };
-    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('img')); }; im.src = u; });
-}
-async function uploadThumb(file){
-  const id = upId, v = db.videos[id]; upId = null; if(!file || !v) return;
-  if(!/^image\//.test(file.type)){ toast('اختر صورة'); return; }
-  toast('قاعد يرفع الثمنيل…');
-  try{
-    const {blob, canvas} = await shrink(file); let url = '';
-    if(IN_CLAUDE){
-      if(assetsApi===undefined){ try{ assetsApi = await window.claude.use('assets'); }catch{ assetsApi = null; } }
-      if(!assetsApi){ toast('ما عندك صلاحية رفع صور هنا، حط رابط بدالها'); return; }
-      const a = await assetsApi.upload(blob); url = a.url || ('/_blob/'+a.id);
-    }else{
-      const k = Math.min(1, 640/Math.max(canvas.width, canvas.height)), c = document.createElement('canvas');
-      c.width = Math.round(canvas.width*k); c.height = Math.round(canvas.height*k); c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);
-      url = c.toDataURL('image/jpeg', .8);
-    }
-    await patchVideo(id, {thumbImg:url, thumbReady:true});
-    await addEvent('thumb', `${USERS[me].name} رفع ثمنيل «${v.title}»: تم`, id);
-    toast('تم، انرفع الثمنيل'); render();
-  }catch(err){ toast(err && err.message && IN_CLAUDE ? 'ما انرفع: '+err.message : 'ما انرفع الثمنيل، جرب مرة ثانية'); }
-}
 const toggle = (on, yes, nope, act, id, can) => can
   ? `<button class="check ${on?'on':''}" data-act="${act}" data-id="${id}" aria-pressed="${on}">${ic(on?'checkc':'circle',16)}${on?yes:nope}</button>`
   : `<span class="check ${on?'on':''}">${ic(on?'checkc':'circle',16)}${on?yes:nope}</span>`;
@@ -637,9 +605,7 @@ function detailHtml(v){
   const canThumb = ed || isThumb();
   const thumb = `<div class="col">
     <span>${toggle(v.thumbReady,'تم','ناقص','ready',id,canThumb)}</span>
-    ${okImg(v.thumbImg) ? `<a class="thumb-img" href="${esc(v.thumbImg)}" target="_blank" rel="noopener"><img src="${esc(v.thumbImg)}" alt="ثمنيل ${esc(v.title)}"></a>` : ''}
-    <span>${canThumb ? btn('thumbup',id, v.thumbImg?'تغيير الثمنيل':'ارفع الثمنيل','image', v.thumbImg?'':'go') : (v.thumbImg ? '' : no('الثمنيل ما انرفع'))}</span>
-    <span>${v.thumbLink ? link(v.thumbLink) : ''} ${canThumb ? btn('thumb',id, v.thumbLink?'تغيير الرابط':'أو حط رابط','up') : ''}</span>
+    <span>${v.thumbLink ? link(v.thumbLink) : no('رابط الدرايف ما انضاف')} ${canThumb ? btn('thumb',id, v.thumbLink?'تغيير الرابط':'حط رابط الدرايف','image', v.thumbLink?'':'go') : ''}</span>
     <span>${v.thumbIdea ? 'الفكرة: '+esc(v.thumbIdea) : (isThumb() ? no('ما فيه فكرة') : '')} ${isThumb() ? '' : btn('idea',id, v.thumbIdea?'تعديل':'اكتب فكرة الثمنيل','pencil')}</span></div>`;
   if(isThumb()) return `<div class="detail one${anim}"><div class="props">${pr('folder','مصدر المقطع',src)}${pr('image','الثمنيل',thumb)}</div></div>`;
 
@@ -824,7 +790,7 @@ vform.addEventListener('submit', async e => {
 /* ===== نافذة الإدخال: رابط الثمنيل، الفكرة، نسخة جديدة ===== */
 let linkCtx = null;
 const LINK_KINDS = {
-  thumb:{title:'رابط الثمنيل', label:'رابط ملف الثمنيل', url:true},
+  thumb:{title:'رابط الثمنيل', label:'رابط الثمنيل على الدرايف', url:true},
   idea: {title:'فكرة الثمنيل', label:'اكتب الفكرة للمصمم', url:false},
   ver:  {title:'نسخة جديدة', label:'رابط النسخة (درايف)', url:true},
   due:  {title:'مستعجل', label:'حدد تاريخ التسليم', url:false}
@@ -842,6 +808,7 @@ $('#lform').addEventListener('submit', async e => {
   const {kind,id} = linkCtx, k = LINK_KINDS[kind], raw = $('#l-val').value.trim(), v = db.videos[id];
   const val = k.url ? cleanUrl(raw) : raw;
   if(k.url && (raw || kind==='ver') && !val){ toast('الرابط غير صحيح'); return; }
+  if(kind==='thumb' && val && !/^https:\/\/(drive|docs)\.google\.com\//i.test(val)){ toast('لازم رابط درايف'); return; }
   $('#dlg-link').close();
   if(kind==='due'){
     const d = $('#l-date').value;
@@ -853,8 +820,8 @@ $('#lform').addEventListener('submit', async e => {
     await addEvent('ver', `نسخة ${x.n} من «${v.title}» جاهزة، بانتظار رد حمادة`, id);
     toast(`انرفعت نسخة ${x.n}، وصار المقطع بانتظار رد حمادة`);
   }else if(kind==='thumb'){
-    await patchVideo(id, {thumbLink:val});
-    if(val) await addEvent('thumb', `انرفع رابط ثمنيل «${v.title}»`, id);
+    await patchVideo(id, {thumbLink:val, thumbReady:!!val});
+    if(val) await addEvent('thumb', `${USERS[me].name} رفع ثمنيل «${v.title}»: تم`, id);
   }else{
     await patchVideo(id, {thumbIdea:val});
     if(val) await addEvent('idea', `فكرة ثمنيل للمقطع «${v.title}»`, id);
@@ -864,7 +831,6 @@ $('#lform').addEventListener('submit', async e => {
 
 /* ===== أحداث الجدول ===== */
 const tbl = $('#table');
-$('#thumb-file').addEventListener('change', e => uploadThumb(e.target.files[0]));
 async function setStatus(v, st){
   if(v.status===st) return;
   await patchVideo(v.id, {status:st, waitingSince: st==='waiting' ? Date.now() : 0});
@@ -883,7 +849,6 @@ tbl.addEventListener('click', async e => {
     const name = USERS[me].name;
     if(act==='edit') openForm(v);
     else if(act==='dup') openForm(v, true);
-    else if(act==='thumbup'){ upId = id; const f = $('#thumb-file'); f.value=''; f.click(); return; }
     else if(act==='thumb'||act==='idea'||act==='ver'||act==='due') openLink(act,id);
     else if(act==='ready'){ await patchVideo(id,{thumbReady:!v.thumbReady}); await addEvent('thumb', v.thumbReady ? `ثمنيل «${v.title}»: تم` : `ثمنيل «${v.title}» رجع ناقص`, id); }
     else if(act==='colorreq'){ await patchVideo(id,{colorReq:!v.colorReq}); await addEvent('color', v.colorReq ? `حمادة طلب تلوين «${v.title}»` : `حمادة لغى طلب تلوين «${v.title}»`, id); toast(v.colorReq ? 'انرسل طلب التلوين' : 'انلغى الطلب'); }
