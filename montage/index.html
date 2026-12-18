@@ -127,6 +127,8 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .bar{height:5px;border-radius:3px;background:var(--field);overflow:hidden}
 .bar b{display:block;height:100%;background:var(--c);border-radius:3px;transition:width .3s}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags span.cash{background:rgba(94,203,140,.16);color:var(--st-done);font-weight:600}
+.cashtxt{color:var(--st-done);display:inline-flex;align-items:center;gap:4px}
 .tags span.rainbow{background:linear-gradient(90deg,#ff6b6b,#f7b84b,#5ecb8c,#4fc3e8,#b197fc);color:#16171a;font-weight:600}
 .tags span{display:inline-flex;align-items:center;gap:4px;background:var(--field);padding:3px 8px;border-radius:7px;font-size:12px}
 #table>.detail,#table>.empty{grid-column:1/-1}
@@ -348,6 +350,7 @@ const ICONS = {
   cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
   drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  cash:'<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   mega:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   phone:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
   folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
@@ -591,7 +594,7 @@ function stMenuHtml(v){
 function rowHtml(v){
   const open = v.id===openId, pc = progress(v);
   const tags = [v.prio ? `<span class="p1">${ic('flag',12)}مستعجل</span>` : '', v.due ? `<span class="${isLate(v)?'late':''}">${ic('cal',12)}${dueText(v)}</span>` : '',
-    v.ad ? `<span>${ic('mega',12)}إعلان</span>` : '', v.shorts ? `<span>${ic('phone',12)}شورت${v.shortsCount ? ' '+(+v.shortsCount||0) : ''}</span>` : '',
+    v.ad ? `<span class="cash">${ic('cash',12)}إعلان</span>` : '', v.shorts ? `<span>${ic('phone',12)}شورت${v.shortsCount ? ' '+(+v.shortsCount||0) : ''}</span>` : '',
     v.colored ? `<span class="rainbow">${ic('drop',12)}متلوّن</span>` : (v.colorReq ? `<span class="st-waiting">${ic('drop',12)}مطلوب تلوين</span>` : ''), v.thumbReady ? `<span>${ic('image',12)}ثمنيل</span>` : ''].join('');
   return `<div class="row card ${open?'open':''}" style="--c:var(--st-${v.status});--k:${CATS[v.category]||'#8b93a1'}" data-open="${esc(v.id)}" tabindex="0" role="button" aria-expanded="${open}">
     <div class="ctop"><span><i></i>${esc(v.category)}</span><span>#${+v.num||0}</span></div>
@@ -641,7 +644,7 @@ function detailHtml(v){
       ${pr('folder','مصدر المقطع', src)}
       ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed) + (v.colored ? '' : v.colorReq ? `<span class="req">${ic('flag',13)}حمادة طالب تلوين</span>`+(me==='client' ? btn('colorreq',id,'إلغاء الطلب','') : '') : (me==='client' ? btn('colorreq',id,'اطلب تلوين','drop','go') : '')))}
       ${pr('phone','الشورت', shorts)}
-      ${pr('mega','الإعلان', v.ad ? `<span>فيه إعلان${v.adNote?' · '+esc(v.adNote):''}</span>${btn('ad',id,'تعديل','pencil')}${btn('adoff',id,'شيل الإعلان','')}` : no('ما فيه')+btn('ad',id,'أضف إعلان','mega','purple'))}
+      ${pr('cash','الإعلان', v.ad ? `<span class="cashtxt">${ic('cash',14)} فيه إعلان${v.adNote?' · '+esc(v.adNote):''}</span>${btn('ad',id,'تعديل','pencil')}${btn('adoff',id,'شيل الإعلان','')}` : no('ما فيه')+btn('ad',id,'أضف إعلان','cash','purple'))}
       ${pr('image','الثمنيل', thumb)}
       ${v.notes ? pr('note','ملاحظات', esc(v.notes)) : ''}
     </div>
