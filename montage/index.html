@@ -597,7 +597,7 @@ function detailHtml(v){
   if(isThumb()) return `<div class="detail one${anim}"><div class="props">${pr('folder','مصدر المقطع',src)}${pr('image','الثمنيل',thumb)}</div></div>`;
 
   const sel = (act, opts, cur) => `<select data-act="${act}" data-id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${String(cur)===String(k)?'selected':''}>${l}</option>`).join('')}</select>`;
-  const st = ed ? sel('status', Object.entries(STATUS), v.status) : stHtml(v.status);
+  const st = ed ? sel('status', Object.entries(STATUS), v.status) : stHtml(v.status) + (me==='client' && v.status==='waiting' ? btn('okdone',id,'تم','check','go')+btn('reject',id,'يوجد ملاحظات','msg') : '');
   const dots = `<span class="dots" aria-label="الشورتات الجاهزة">${Array.from({length:v.shortsCount},(_,i)=> ed
         ? `<button class="${i<(v.shortsDone||0)?'on':''}" data-act="shset" data-n="${i+1}" data-id="${id}" aria-label="شورت ${i+1}">${ic('check',13)}</button>`
         : `<i class="${i<(v.shortsDone||0)?'on':''}">${ic('check',13)}</i>`).join('')}</span><span class="no">جاهز ${v.shortsDone||0} من ${v.shortsCount}</span>`;
@@ -849,6 +849,11 @@ tbl.addEventListener('click', async e => {
       const n = vers(v).pop().n;
       await patchVideo(id,{approvedN:n, status:'done', waitingSince:0});
       await addEvent('approve', `حمادة اعتمد نسخة ${n} من «${v.title}»`, id); toast(`اعتمدت نسخة ${n}`);
+    }
+    else if(act==='okdone'){
+      const lastV = vers(v).pop();
+      await patchVideo(id,{status:'done', waitingSince:0, ...(lastV ? {approvedN:lastV.n} : {})});
+      await addEvent('approve', `حمادة قال تم على «${v.title}»`, id); toast('تم، صار المقطع مكتمل');
     }
     else if(act==='reject'){ $('#chat-input')?.focus(); toast('اكتب ملاحظاتك في الرسائل وأرسلها'); return; }
     else if(act==='del'){
