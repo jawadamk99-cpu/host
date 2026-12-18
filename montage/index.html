@@ -583,7 +583,7 @@ function rowHtml(v){
   const upd = `<span class="c-date upd">${ago(v.updatedAt)}</span>`;
   const cells = isThumb()
     ? `<span class="c-st ${v.thumbReady?'st-done':'st-new'}">${ic(v.thumbReady?'checkc':'circle',15)}<span>${v.thumbReady?'جاهز':'ناقص'}</span></span>`
-    : (me==='client' && v.status==='waiting' ? stHtml(v.status).replace('class="c-st ','data-stpick="'+v.id+'" role="button" aria-label="غيّر الحالة" class="c-st pick ') : stHtml(v.status))
+    : stHtml(v.status)
       + `<span class="c-prog prog" title="${steps(v).map(s=>s[0]+(s[1]?' ✓':'')).join(' · ')}">${steps(v).map(s=>`<i class="${s[1]?'on':''}"></i>`).join('')}</span>`
       + `<span class="c-prio p${v.prio||0}">${v.prio ? ic('flag',14)+PRIO[v.prio] : ''}</span>`
       + `<span class="c-date ${isLate(v)?'late':''}">${dueText(v)}</span>`;
