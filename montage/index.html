@@ -544,9 +544,10 @@ const statusLabel = k => (k==='waiting' && me==='client') ? 'بانتظار رد
 const stHtml = k => `<span class="c-st st-${k}">${ic(ST_ICON[k],15)}<span class="lbl">${statusLabel(k)}</span></span>`;
 const vers = v => Object.values(v.versions).sort((a,b)=>a.n-b.n);
 function steps(v){
-  return [['مونتاج', vers(v).length>0 || v.status==='done'], ['تلوين', !!v.colored],
-    ...(v.shorts ? [['شورت', v.shortsCount>0 && (v.shortsDone||0)>=v.shortsCount]] : []),
-    ['ثمنيل', !!v.thumbReady], ['اعتماد', v.status==='done']];
+  const d = v.status==='done';
+  return [['مونتاج', d || vers(v).length>0], ['تلوين', d || !!v.colored],
+    ...(v.shorts ? [['شورت', d || (v.shortsCount>0 && (v.shortsDone||0)>=v.shortsCount)]] : []),
+    ['ثمنيل', d || !!v.thumbReady], ['اعتماد', d]];
 }
 const progress = v => { const s = steps(v); return s.filter(x=>x[1]).length / s.length; };
 const COLS = () => isThumb()
