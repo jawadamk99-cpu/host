@@ -316,7 +316,7 @@ const USERS = {
 const CATS = {'جماعي':'#f5a35c','قيمنق':'#b197fc','فلوق':'#5cc8e0','أخرى':'#8b93a1'};
 const STATUS = { new:'لم يتمنتج', editing:'قاعد يتمنتج', waiting:'بانتظار رد حمادة', done:'مكتمل' };
 const ST_ICON = { new:'circle', editing:'scissors', waiting:'hourglass', done:'checkc' };
-const ST_ORDER_ALL = {client:{waiting:0, editing:1, new:2, done:3}, editor:{editing:0, new:1, waiting:2, done:3}};
+const ST_ORDER_ALL = {client:{done:0, waiting:1, editing:2, new:3}, editor:{done:0, editing:1, new:2, waiting:3}};
 const PRIO = ['عادي','مستعجل'];
 const LS_KEY='montage-board-v1', LS_USER='montage-user';
 
