@@ -130,6 +130,8 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .st-new{color:var(--st-new)} .st-editing{color:var(--st-editing)} .st-waiting{color:var(--st-waiting)} .st-done{color:var(--st-done)}
 .late,.p1{color:var(--danger)}
 .c-prog{font-size:12.5px;color:var(--muted)}
+.pslide{width:min(220px,50vw);accent-color:var(--accent)}
+.pnum{width:64px;text-align:center;background:var(--panel)}
 .ask{font-size:12.5px;color:var(--muted)}
 .c-prio{font-size:12.5px;display:flex;align-items:center;gap:5px}
 .prog{display:flex;gap:3px}
@@ -629,7 +631,7 @@ function detailHtml(v){
   return `<div class="detail one${anim}">
     <div class="props">
       ${pr(ST_ICON[v.status],'الحالة', st)}
-      ${pr('layers','التقدم', ed ? sel('progress', [0,10,20,30,40,50,60,70,80,90,100].map(n=>[n,n+'%']), Math.round(progress(v)/10)*10) : progress(v)+'%')}
+      ${pr('layers','التقدم', ed ? `<input type="range" class="pslide" min="0" max="100" step="5" value="${progress(v)}" data-act="progress" data-id="${id}" aria-label="نسبة التقدم"><input type="number" class="pnum" min="0" max="100" value="${progress(v)}" data-act="progress" data-id="${id}" aria-label="نسبة التقدم بالأرقام"><span>%</span>` : progress(v)+'%')}
       ${pr('flag','الأولوية', sel('prio', PRIO.map((l,i)=>[i,l]), v.prio||0))}
       ${pr('cal','التسليم', (v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد')) + (v.prio===1 ? btn('due',id, v.due?'تغيير':'حدد تاريخ','cal') : ''))}
       ${pr('folder','مصدر المقطع', src)}
@@ -839,6 +841,7 @@ $('#lform').addEventListener('submit', async e => {
 
 /* ===== أحداث الجدول ===== */
 const tbl = $('#table');
+tbl.addEventListener('input', e => { const r = e.target.closest('.pslide'); if(r){ const n = r.parentElement.querySelector('.pnum'); if(n) n.value = r.value; } });
 async function setStatus(v, st){
   if(v.status===st) return;
   await patchVideo(v.id, {status:st, waitingSince: st==='waiting' ? Date.now() : 0});
@@ -904,9 +907,9 @@ tbl.addEventListener('click', async e => {
 tbl.addEventListener('toggle', e => { if(e.target.matches?.('details.logbox')) logOpen = e.target.open; }, true);
 tbl.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-open]')) e.target.click(); });
 tbl.addEventListener('change', async e => {
-  const s = e.target.closest('select[data-act]'); if(!s) return;
-  const v = db.videos[s.dataset.id]; s.blur();
-  if(s.dataset.act==='progress'){ await patchVideo(v.id, {progress:+s.value}); render(); }
+  const s = e.target.closest('select[data-act],input[data-act=progress]'); if(!s) return;
+  const v = db.videos[s.dataset.id]; if(!v) return; s.blur();
+  if(s.dataset.act==='progress'){ await patchVideo(v.id, {progress:Math.max(0, Math.min(100, Math.round(+s.value||0)))}); render(); }
   else if(s.dataset.act==='prio'){ await patchVideo(v.id, +s.value===1 ? {prio:1} : {prio:0, due:''}); await addEvent('prio', `${USERS[me].name} حط أولوية «${v.title}»: ${PRIO[+s.value]}`, v.id); render(); if(+s.value===1) openLink('due', v.id); }
   else await setStatus(v, s.value);
 });
