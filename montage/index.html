@@ -174,6 +174,7 @@ button.check:hover{filter:brightness(1.2)}
 .stopts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .stopts .mini.on{color:var(--text);outline:1.5px solid var(--accent)}
 .stopts .mini{font-size:13.5px;padding:7px 14px}
+.req{display:inline-flex;align-items:center;gap:5px;color:var(--st-waiting,#f0b354);font-size:13px}
 .thumb-img{display:block;width:min(260px,100%)}
 .thumb-img img{display:block;width:100%;border-radius:10px}
 .chat{display:flex;gap:6px;margin-top:10px}
@@ -662,7 +663,7 @@ function detailHtml(v){
       ${pr('flag','الأولوية', sel('prio', PRIO.map((l,i)=>[i,l]), v.prio||0))}
       ${pr('cal','التسليم', (v.due ? `<span class="${isLate(v)?'late':''}">${dueText(v)}${isLate(v)?' · متأخر':''}</span>` : no('بدون موعد')) + (v.prio===1 ? btn('due',id, v.due?'تغيير':'حدد تاريخ','cal') : ''))}
       ${pr('folder','مصدر المقطع', src)}
-      ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed))}
+      ${pr('drop','التلوين', toggle(v.colored,'متلوّن','غير ملوّن','color',id,ed) + (v.colored ? '' : v.colorReq ? `<span class="req">${ic('flag',13)}حمادة طالب تلوين</span>`+(me==='client' ? btn('colorreq',id,'إلغاء الطلب','') : '') : (me==='client' ? btn('colorreq',id,'اطلب تلوين','drop','go') : '')))}
       ${pr('phone','الشورت', shorts)}
       ${pr('mega','الإعلان', v.ad ? 'فيه إعلان'+(v.adNote?' · '+esc(v.adNote):'') : no('ما فيه'))}
       ${pr('image','الثمنيل', thumb)}
@@ -885,7 +886,8 @@ tbl.addEventListener('click', async e => {
     else if(act==='thumbup'){ upId = id; const f = $('#thumb-file'); f.value=''; f.click(); return; }
     else if(act==='thumb'||act==='idea'||act==='ver'||act==='due') openLink(act,id);
     else if(act==='ready'){ await patchVideo(id,{thumbReady:!v.thumbReady}); await addEvent('thumb', v.thumbReady ? `ثمنيل «${v.title}»: تم` : `ثمنيل «${v.title}» رجع ناقص`, id); }
-    else if(act==='color'){ await patchVideo(id,{colored:!v.colored}); await addEvent('color', v.colored ? `«${v.title}» متلوّن` : `«${v.title}» رجع غير ملوّن`, id); }
+    else if(act==='colorreq'){ await patchVideo(id,{colorReq:!v.colorReq}); await addEvent('color', v.colorReq ? `حمادة طلب تلوين «${v.title}»` : `حمادة لغى طلب تلوين «${v.title}»`, id); toast(v.colorReq ? 'انرسل طلب التلوين' : 'انلغى الطلب'); }
+    else if(act==='color'){ await patchVideo(id,{colored:!v.colored, colorReq:false}); await addEvent('color', v.colored ? `«${v.title}» متلوّن` : `«${v.title}» رجع غير ملوّن`, id); }
     else if(act==='shcount'){
       const n = +b.dataset.n;
       await patchVideo(id,{shortsCount:n, shortsDone:0});
