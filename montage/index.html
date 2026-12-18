@@ -636,7 +636,6 @@ function detailHtml(v){
       ${v.notes ? pr('note','ملاحظات', esc(v.notes)) : ''}
     </div>
     <div class="side">
-      <div class="sec"><h4>${ic('layers',15)}النسخ</h4>${verHtml}</div>
       <div class="sec"><h4>${ic('msg',15)}الرسائل</h4>
         <div class="msgs">${ms.length ? ms.map(m=>`<div class="msg ${m.by===me?'me':''}">${avatar(m.by)}<p><small>${esc(USERS[m.by]?.name||'')} · ${ago(m.at)}</small>${esc(m.text)}</p></div>`).join('') : no('ما فيه رسائل')}</div>
         <form class="chat" data-id="${id}"><input type="text" id="chat-input" placeholder="اكتب رسالة" aria-label="رسالة" maxlength="1000" autocomplete="off"><button type="submit" aria-label="إرسال">${ic('send',16)}</button></form>
