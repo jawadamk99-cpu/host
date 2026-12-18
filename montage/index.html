@@ -259,7 +259,6 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <label class="search"><span id="search-ic"></span><input id="search" type="text" placeholder="ابحث بالعنوان أو الرقم" aria-label="بحث"></label>
     <select id="f-type" aria-label="النوع"></select>
     <select id="f-more" aria-label="تصفية"></select>
-    <select id="f-sort" aria-label="الترتيب"><option value="status">ترتيب: الحالة</option><option value="num">ترتيب: الأحدث</option><option value="progress">ترتيب: التقدم</option><option value="prio">ترتيب: المستعجل</option><option value="due">ترتيب: التسليم</option></select>
     <button class="main-btn" id="new-video"></button>
   </div>
   <main id="table"></main>
@@ -518,7 +517,7 @@ function logout(){
   $('#app').hidden=true; $('#login').hidden=false; $('#pin-boxes').hidden=true; $('#pin-label').textContent=''; $('#pin').value=''; pinState(); renderLogin();
 }
 async function enter(u){
-  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'all'; sort = {key:'status', dir:1}; $('#f-sort').value = 'status';
+  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'all'; sort = {key:'num', dir:1};
   document.documentElement.style.setProperty('--accent', USERS[u].color);
   $('#login').hidden=true; $('#app').hidden=false;
   $('#search-ic').innerHTML = ic('search',16);
@@ -686,7 +685,6 @@ function render(){
 }
 $('#tabs').addEventListener('click', e => { const b=e.target.closest('[data-tab]'); if(b){ filter=b.dataset.tab; render(); } });
 for(const id of ['#search','#f-type','#f-more']) $(id).addEventListener('input', render);
-$('#f-sort').addEventListener('input', e => { const k = e.target.value; sort = {key:k, dir:['num','progress','prio'].includes(k) ? -1 : 1}; render(); });
 
 /* ===== الإشعارات والقائمة ===== */
 const visibleEvent = e => !isThumb();
