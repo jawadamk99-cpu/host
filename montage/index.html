@@ -654,6 +654,13 @@ function render(){
   const nWait = cnt(v=>v.status==='waiting'), nLate = cnt(isLate), nAct = cnt(v=>v.status!=='done');
   const hr = new Date().getHours();
   $('#hello-h').textContent = (hr<12 ? 'صباح الخير يا ' : 'مساء الخير يا ') + USERS[me].name;
+  $('#tabs').hidden = $('.toolbar').hidden = isThumb();
+  if(isThumb()){
+    $('#hello-p').textContent = '';
+    const t = $('#table'); t.className = 'thumbview';
+    t.innerHTML = `<div class="empty">${ic('image',34)}<span>لم يتم طلب منك ثمنيل حتى الآن</span></div>`;
+    renderBell(); return;
+  }
   $('#hello-p').textContent = isThumb()
     ? (cnt(v=>!v.thumbReady) ? `باقي ثمنيل ${nv(cnt(v=>!v.thumbReady))}` : 'كل الثمنيلات جاهزة')
     : !all.length ? 'ما فيه مقاطع للحين، ابدأ بأول مقطع'
@@ -682,7 +689,7 @@ $('#tabs').addEventListener('click', e => { const b=e.target.closest('[data-tab]
 for(const id of ['#search','#f-type','#f-more']) $(id).addEventListener('input', render);
 
 /* ===== الإشعارات والقائمة ===== */
-const visibleEvent = e => !isThumb() || ['created','thumb','idea'].includes(e.type);
+const visibleEvent = e => !isThumb();
 const seenKey = () => 'montage-seen-'+me;
 function myEvents(){ return Object.values(db.events).filter(e => e.by!==me && visibleEvent(e)).sort((a,b)=>b.at-a.at); }
 function renderBell(){
