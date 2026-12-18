@@ -129,7 +129,6 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tags span.cash{background:rgba(94,203,140,.16);color:var(--st-done);font-weight:600}
 .cashtxt{color:var(--st-done);display:inline-flex;align-items:center;gap:4px}
-.tags span.rainbow{background:linear-gradient(90deg,#ff6b6b,#f7b84b,#5ecb8c,#4fc3e8,#b197fc);color:#16171a;font-weight:600}
 .tags span{display:inline-flex;align-items:center;gap:4px;background:var(--field);padding:3px 8px;border-radius:7px;font-size:12px}
 #table>.detail,#table>.empty{grid-column:1/-1}
 .c-num,.c-date{color:var(--faint);font-size:12.5px}
@@ -595,7 +594,7 @@ function rowHtml(v){
   const open = v.id===openId, pc = progress(v);
   const tags = [v.prio ? `<span class="p1">${ic('flag',12)}مستعجل</span>` : '', v.due ? `<span class="${isLate(v)?'late':''}">${ic('cal',12)}${dueText(v)}</span>` : '',
     v.ad ? `<span class="cash">${ic('cash',12)}إعلان</span>` : '', v.shorts ? `<span>${ic('phone',12)}شورت${v.shortsCount ? ' '+(+v.shortsCount||0) : ''}</span>` : '',
-    v.colored ? `<span class="rainbow">${ic('drop',12)}متلوّن</span>` : (v.colorReq ? `<span class="st-waiting">${ic('drop',12)}مطلوب تلوين</span>` : ''), v.thumbReady ? `<span>${ic('image',12)}ثمنيل</span>` : ''].join('');
+    v.colored ? `<span>${ic('drop',12)}متلوّن</span>` : (v.colorReq ? `<span class="st-waiting">${ic('drop',12)}مطلوب تلوين</span>` : ''), v.thumbReady ? `<span>${ic('image',12)}ثمنيل</span>` : ''].join('');
   return `<div class="row card ${open?'open':''}" style="--c:var(--st-${v.status});--k:${CATS[v.category]||'#8b93a1'}" data-open="${esc(v.id)}" tabindex="0" role="button" aria-expanded="${open}">
     <div class="ctop"><span><i></i>${esc(v.category)}</span><span>#${+v.num||0}</span></div>
     <h3 class="c-title">${esc(v.title)}</h3>${stHtml(v.status)}
