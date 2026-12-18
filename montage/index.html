@@ -310,7 +310,7 @@ const USERS = {
 const CATS = {'جماعي':'#f5a35c','قيمنق':'#b197fc','فلوق':'#5cc8e0','أخرى':'#8b93a1'};
 const STATUS = { new:'لم يتمنتج', editing:'قاعد يتمنتج', waiting:'بانتظار رد حمادة', done:'مكتمل' };
 const ST_ICON = { new:'circle', editing:'scissors', waiting:'hourglass', done:'checkc' };
-const ST_ORDER = {waiting:0, editing:1, new:2, done:3};
+const ST_ORDER_ALL = {client:{waiting:0, editing:1, new:2, done:3}, editor:{editing:0, new:1, waiting:2, done:3}};
 const PRIO = ['عادي','مستعجل'];
 const LS_KEY='montage-board-v1', LS_USER='montage-user';
 
@@ -505,7 +505,7 @@ function logout(){
   $('#app').hidden=true; $('#login').hidden=false; $('#pin-boxes').hidden=true; $('#pin-label').textContent=''; $('#pin').value=''; pinState(); renderLogin();
 }
 async function enter(u){
-  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'all'; sort = {key:'num', dir:-1};
+  me = u; openId=null; filter = u==='thumb' ? 'todo' : 'all'; sort = u==='thumb' ? {key:'num', dir:-1} : {key:'status', dir:1};
   document.documentElement.style.setProperty('--accent', USERS[u].color);
   $('#login').hidden=true; $('#app').hidden=false;
   $('#search-ic').innerHTML = ic('search',16);
@@ -547,7 +547,7 @@ const COLS = () => isThumb()
   : [['num','#'],['title','المقطع'],['category','النوع'],['status','الحالة'],['progress','التقدم'],['prio','الأولوية'],['due','التسليم'],['updatedAt','آخر تحديث']];
 const HCLASS = {num:'h-num',category:'h-cat',prio:'h-prio',due:'h-date',updatedAt:'h-upd',progress:'h-prog'};
 function sortVal(v,k){
-  if(k==='status') return ST_ORDER[v.status];
+  if(k==='status') return (ST_ORDER_ALL[me]||ST_ORDER_ALL.editor)[v.status]*10 - (v.prio?1:0);
   if(k==='thumb') return v.thumbReady ? 1 : 0;
   if(k==='due') return v.due || '9999';
   if(k==='prio') return v.prio||0;
