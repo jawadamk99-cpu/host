@@ -87,7 +87,13 @@ select{appearance:none;padding-inline-end:30px;background-image:url("data:image/
 .badge{position:absolute;top:3px;inset-inline-start:3px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:600;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
 .pop{position:absolute;inset-inline-end:0;top:62px;background:var(--panel);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.5);z-index:6;padding:8px}
 #notif{width:min(380px,calc(100vw - 32px));max-height:66vh;overflow:auto}
-#menu{width:230px}
+#menu{width:270px}
+.seenbox{padding:4px 10px 10px;border-block:1px solid var(--hover);margin-bottom:6px}
+.seenbox h5{font-size:12px;color:var(--faint);font-weight:500;padding:8px 0 4px}
+.seen{padding:5px 0;font-size:13px}
+.seen b{display:block;font-weight:600}
+.seen span{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;padding-top:2px}
+.seen time{color:var(--faint);white-space:nowrap}
 #menu .me{display:flex;gap:10px;align-items:center;padding:8px 10px 12px}
 #menu .me b{display:block;font-weight:600} #menu .me small{color:var(--muted)}
 #menu button{display:flex;gap:9px;align-items:center;width:100%;padding:9px 10px;border-radius:8px;color:var(--muted);text-align:start}
@@ -389,8 +395,29 @@ function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clea
 let db = {videos:{}, events:{}};
 let writeSeq = 0, me = null, filter = 'active', loadedAt = Date.now(), notifiedAt = Date.now();
 
+/* آخر دخول لكل حساب من كل جهاز */
+const DEVICE = (() => { let d = ls.get('montage-device'); if(!d){ d = uid(); ls.set('montage-device', d); } return d; })();
+function devName(){
+  const u = navigator.userAgent;
+  const os = /iPhone/.test(u) ? 'آيفون' : /iPad/.test(u) ? 'آيباد' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'كمبيوتر ويندوز' : /Mac/.test(u) ? 'ماك' : 'جهاز';
+  const br = /Edg\//.test(u) ? 'Edge' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '';
+  return os + (br ? ' · '+br : '');
+}
+function touchSeen(){
+  if(!me || !SYNC_URL || document.hidden) return;
+  const rec = {at:Date.now(), dev:devName()};
+  ((db.seen = db.seen||{})[me] = db.seen[me]||{})[DEVICE] = rec;
+  fetch(`${SYNC_URL}/board/seen/${me}/${DEVICE}.json`, {method:'PUT', body:JSON.stringify(rec)}).catch(()=>{});
+}
+function seenHtml(){
+  const rows = Object.keys(USERS).map(u => {
+    const ds = Object.entries((db.seen||{})[u]||{}).filter(([,r]) => r && +r.at).sort((a,b)=>b[1].at-a[1].at).slice(0,4);
+    return `<div class="seen"><b>${esc(USERS[u].name)}</b>${ds.length ? ds.map(([k,r]) => `<span>${esc(String(r.dev||'جهاز'))}${k===DEVICE?' (هذا الجهاز)':''}<time>${ago(+r.at)}</time></span>`).join('') : '<span class="no">ما دخل للحين</span>'}</div>`;
+  }).join('');
+  return `<div class="seenbox"><h5>آخر دخول</h5>${rows}</div>`;
+}
 function normalize(raw){
-  const d = {videos:(raw&&raw.videos)||{}, events:(raw&&raw.events)||{}};
+  const d = {videos:(raw&&raw.videos)||{}, events:(raw&&raw.events)||{}, seen:(raw&&raw.seen)||{}};
   for(const v of Object.values(d.videos)){ v.driveLinks = v.driveLinks||[]; v.messages = v.messages||{}; v.versions = v.versions||{}; v.prio = v.prio ? 1 : 0; }
   return d;
 }
@@ -533,7 +560,7 @@ async function enter(u){
   $('#search').value='';
   $('#f-type').innerHTML = '<option value="">كل الأنواع</option>' + Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
   $('#f-more').innerHTML = [['','كل المقاطع'],['prio','لها أولوية'],['ad','فيها إعلان'],['nothumb','ثمنيلها ناقص']].map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
-  await pull(); render();
+  await pull(); touchSeen(); render();
 }
 
 /* ===== حسابات ===== */
@@ -728,6 +755,7 @@ $('#me-btn').onclick = () => {
   if(!m.hidden){ m.hidden=true; return; }
   const canAsk = !IN_CLAUDE && 'Notification' in window && Notification.permission==='default';
   m.innerHTML = `<div class="me">${avatar(me)}<div><b>${esc(USERS[me].name)}</b>${USERS[me].role?`<small>${esc(USERS[me].role)}</small>`:''}</div></div>`
+    + (me==='editor' && SYNC_URL ? seenHtml() : '')
     + (canAsk ? `<button id="ask-notif">${ic('bell',16)}فعّل تنبيهات المتصفح</button>` : '')
     + `<button id="logout">${ic('logout',16)}خروج</button>`;
   m.hidden = false;
@@ -941,9 +969,9 @@ async function refresh(){
   await pull();
   if(JSON.stringify(db)!==before && !document.querySelector('#table select:focus, #table input:focus')) render();
 }
-if(SYNC_URL) setInterval(()=>{ if(!document.hidden) refresh(); }, 6000);
+if(SYNC_URL){ setInterval(()=>{ if(!document.hidden) refresh(); }, 6000); setInterval(touchSeen, 120000); }
 else window.addEventListener('storage', e => { if(e.key===LS_KEY) refresh(); });
-document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ refresh(); touchSeen(); } });
 
 renderLogin();
 function boot(d){
