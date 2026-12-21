@@ -755,7 +755,7 @@ $('#me-btn').onclick = () => {
   if(!m.hidden){ m.hidden=true; return; }
   const canAsk = !IN_CLAUDE && 'Notification' in window && Notification.permission==='default';
   m.innerHTML = `<div class="me">${avatar(me)}<div><b>${esc(USERS[me].name)}</b>${USERS[me].role?`<small>${esc(USERS[me].role)}</small>`:''}</div></div>`
-    + (me==='editor' && SYNC_URL ? seenHtml() : '')
+    + (SYNC_URL ? seenHtml() : '')
     + (canAsk ? `<button id="ask-notif">${ic('bell',16)}فعّل تنبيهات المتصفح</button>` : '')
     + `<button id="logout">${ic('logout',16)}خروج</button>`;
   m.hidden = false;
